@@ -80,7 +80,9 @@ model Extraction {
   isInternship Boolean?
   /// Official names from src/config/skills.ts.
   skills       String[]
-  /// Required skills that are not in our list yet.
+  /// Which EXTRACTION_VERSION read it. 0 means not read yet.
+  version      Int              @default(0)
+  /// Required skills that are not in our list, as the ad writes them.
   otherSkills  String[]
   location     String?
   /// Null when the ad does not state a full date.
@@ -101,12 +103,6 @@ model ScoutRun {
   finishedAt DateTime?
   /// One entry per source with its counts and errors (SourceSummary[]).
   sources    Json      @default("[]")
-}
-
-enum Place {
-  riga
-  remote
-  europe
 }
 
 enum Stage {
@@ -131,9 +127,12 @@ model User {
   image         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
-  /// Official names from src/config/skills.ts. Empty until the user has finished the setup.
+  /// Official names from src/config/skills.ts, or the user's own words. Empty until the user has finished the setup.
   skills        String[]  @default([])
-  places        Place[]   @default([])
+  /// IDs from src/config/roles.ts, src/hours.ts and src/places.ts. Empty means anything.
+  roles         String[]  @default([])
+  hours         String[]  @default([])
+  places        String[]  @default([])
   plan          Plan      @default(free)
   /// The user must tick a box to get emails.
   emailAlerts   Boolean   @default(false)

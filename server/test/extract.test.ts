@@ -22,7 +22,7 @@ describe('extractFacts', () => {
     const result = await extractFacts(ad, fakeModel(reply({ required_skills: ['JS', 'React', 'Webflow'] })));
     expect(result).toMatchObject({
       ok: true,
-      facts: { isInternship: true, skills: ['JavaScript', 'React'], otherSkills: ['webflow'] },
+      facts: { isInternship: true, skills: ['JavaScript', 'React'], otherSkills: ['Webflow'] },
     });
   });
 

@@ -1,8 +1,10 @@
-import { tips } from '../config/tips.ts';
+import { DEFAULT_TIP, tips } from '../config/tips.ts';
 import { db } from '../db.ts';
 import type { Stage, User } from '../generated/prisma/client.ts';
-import { type Place, placesOf } from '../places.ts';
+import type { Hours } from '../hours.ts';
 import { matchScore } from '../score.ts';
+import { fitsSearch, traitsOf } from '../search.ts';
+import { splitSkills } from '../skills.ts';
 
 /** A job we have not seen for this long has probably closed. */
 const MAX_AGE_DAYS = 14;
@@ -12,7 +14,9 @@ export interface JobView {
   title: string;
   company: string;
   location: string | null;
-  places: Place[];
+  places: string[];
+  /** Empty if the ad does not say. */
+  hours: Hours[];
   source: string;
   url: string;
   /** YYYY-MM-DD, or null if the ad gives no full date. */
@@ -47,30 +51,28 @@ export async function jobsFor(user: User): Promise<JobView[]> {
   });
 
   const views = jobs.map((job): JobView => {
-    const { status, isInternship, skills, deadline, location } = job.extraction;
-    const places = placesOf({ ...job, foundLocation: location });
+    const { status, isInternship, deadline, location } = job.extraction;
+    // Every required skill counts, also those outside our list.
+    const skills = [...job.extraction.skills, ...job.extraction.otherSkills];
+    const { have, missing } = splitSkills(user.skills, skills);
+    const traits = traitsOf({ ...job, foundLocation: location });
     const mine = job.users[0];
     const isDone = status === 'done';
-    const fitsPlaces =
-      user.places.length === 0 ||
-      places.includes('unclear') ||
-      user.places.some((place) => places.includes(place));
     return {
       id: job.id,
       title: job.title,
       company: job.company.name,
       location: job.location,
-      places,
+      places: traits.places,
+      hours: traits.hours,
       source: job.source,
       url: job.url,
       deadline: deadline?.toISOString().slice(0, 10) ?? null,
       reading: isDone ? (skills.length > 0 ? 'scored' : 'no_skills') : status === 'failed' ? 'failed' : 'waiting',
       score: isDone ? matchScore(user.skills, skills) : null,
-      have: skills.filter((skill) => user.skills.includes(skill)),
-      gaps: skills
-        .filter((skill) => !user.skills.includes(skill))
-        .map((name) => ({ name, tip: tips[name] ?? '' })),
-      onRadar: fitsPlaces && isInternship !== false && job.lastSeenAt >= seenAfter,
+      have,
+      gaps: missing.map((name) => ({ name, tip: tips[name] ?? DEFAULT_TIP })),
+      onRadar: fitsSearch(user, traits) && isInternship !== false && job.lastSeenAt >= seenAfter,
       hidden: mine?.hidden ?? false,
       stage: mine?.stage ?? null,
     };

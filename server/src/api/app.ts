@@ -2,24 +2,41 @@ import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 import express, { type ErrorRequestHandler, type RequestHandler, type Response } from 'express';
 import { z } from 'zod';
 import { auth, CLIENT_IP_HEADER } from '../auth.ts';
-import { skills } from '../config/skills.ts';
+import { roles } from '../config/roles.ts';
+import { skillGroups } from '../config/skills.ts';
 import { db } from '../db.ts';
 import { APP_URL } from '../env.ts';
 import type { User } from '../generated/prisma/client.ts';
+import { HOURS } from '../hours.ts';
 import { errorMessage } from '../http.ts';
+import { places } from '../places.ts';
 import { canUse } from '../plan.ts';
+import { toSkillName } from '../skills.ts';
 import { exportFor } from './export.ts';
 import { jobsFor } from './jobs.ts';
 import { checkAgainAt, scoutProgress, startScout } from './scout-state.ts';
 
-const skillNames = skills.map(({ name }) => name);
 const notEmpty = (change: object) => Object.keys(change).length > 0;
+
+const oneOf = (ids: string[]) =>
+  z.array(z.enum(ids)).max(ids.length).transform((list) => [...new Set(list)]);
+
+/** Users may add skills we do not know. Known ones get their official name, repeats are dropped. */
+const skillsSchema = z
+  .array(z.string().trim().min(1).max(60).regex(/[\p{L}\p{N}]/u))
+  .max(200)
+  .transform((list) => {
+    const names = list.map((skill) => toSkillName(skill.replace(/\s+/g, ' ')));
+    return [...new Map(names.map((name) => [name.toLowerCase(), name])).values()];
+  });
 
 const profileSchema = z
   .strictObject({
     name: z.string().trim().max(60),
-    skills: z.array(z.enum(skillNames)).max(skillNames.length).transform((list) => [...new Set(list)]),
-    places: z.array(z.enum(['riga', 'remote', 'europe'])).max(3).transform((list) => [...new Set(list)]),
+    skills: skillsSchema,
+    roles: oneOf(roles.map(({ id }) => id)),
+    hours: oneOf([...HOURS]),
+    places: oneOf(places.map(({ id }) => id)),
     emailAlerts: z.boolean(),
     paused: z.boolean(),
   })
@@ -40,6 +57,8 @@ const publicProfile = (user: User) => ({
   name: user.name,
   email: user.email,
   skills: user.skills,
+  roles: user.roles,
+  hours: user.hours,
   places: user.places,
   plan: user.plan,
   emailAlerts: user.emailAlerts,
@@ -110,8 +129,13 @@ app.post('/api/unsubscribe/:id', async (request, response) => {
 
 app.use('/api', jsonOnly, signedIn, express.json({ limit: '20kb' }));
 
-app.get('/api/skills', (_request, response) => {
-  response.json(skillNames);
+/** Everything the setup screen can offer, so the lists live in one place. */
+app.get('/api/options', (_request, response) => {
+  response.json({
+    roles: roles.map(({ id, name, suggested }) => ({ id, name, suggested })),
+    skillGroups,
+    places,
+  });
 });
 
 app.get('/api/me', (_request, response: UserResponse) => {

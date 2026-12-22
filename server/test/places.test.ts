@@ -11,12 +11,16 @@ const job = (changes: Partial<PlaceInput>): PlaceInput => ({
 
 describe('placesOf', () => {
   it.each([
-    ['Riga, Latvia', ['riga', 'europe']],
-    ['Rīga', ['riga', 'europe']],
-    ['München', ['europe']],
-    ['Île-de-France, Paris', ['europe']],
-    ['PL-Warsaw-Lixa C', ['europe']],
-    ['Munich; New York', ['europe']],
+    ['Riga, Latvia', ['riga', 'europe', 'latvia']],
+    ['Rīga', ['riga', 'europe', 'latvia']],
+    ['Latvia', ['riga', 'europe', 'latvia']],
+    ['Daugavpils, Latvia', ['europe', 'latvia']],
+    ['Gilching, Germany', ['europe', 'germany']],
+    ['Baltics', ['europe', 'latvia', 'lithuania', 'estonia']],
+    ['München', ['europe', 'germany']],
+    ['Île-de-France, Paris', ['europe', 'france']],
+    ['PL-Warsaw-Lixa C', ['europe', 'poland']],
+    ['Munich; New York', ['europe', 'germany']],
     ['Remote - Europe', ['remote', 'europe']],
     ['Homeoffice', ['remote']],
     ['New York, NY', ['elsewhere']],
@@ -27,14 +31,18 @@ describe('placesOf', () => {
     ['In-Office', ['unclear']],
   ])('%s: %j', (location, places) => expect(placesOf(job({ location }))).toEqual(places));
 
+  it('does not read "IT-Support" as Italy', () => {
+    expect(placesOf(job({ title: 'IT-Support Intern' }))).toEqual(['unclear']);
+  });
+
   it('looks at the title, then at what the AI found, when the location says nothing', () => {
-    expect(placesOf(job({ location: 'In-Office', title: 'Intern - Lisbon, PT' }))).toEqual(['europe']);
-    expect(placesOf(job({ location: 'Hybrid', foundLocation: 'Rīgā' }))).toEqual(['riga', 'europe']);
+    expect(placesOf(job({ location: 'In-Office', title: 'Intern - Lisbon, PT' }))).toEqual(['europe', 'portugal']);
+    expect(placesOf(job({ location: 'Hybrid', foundLocation: 'Rīgā' }))).toEqual(['riga', 'europe', 'latvia']);
     expect(placesOf(job({ location: 'Hybrid', foundLocation: 'Our office' }))).toEqual(['unclear']);
   });
 
   it('uses the remote flag, but not for jobs far away', () => {
-    expect(placesOf(job({ location: 'Berlin', remote: true }))).toEqual(['europe', 'remote']);
+    expect(placesOf(job({ location: 'Berlin', remote: true }))).toEqual(['europe', 'germany', 'remote']);
     expect(placesOf(job({ location: 'Austin, TX', remote: true }))).toEqual(['elsewhere']);
   });
 

@@ -1,5 +1,5 @@
 {
-  "checkedByHand": true,
+  "checkedByHand": false,
   "ads": [
     {
       "id": "greenhouse-8414461",
@@ -21,6 +21,7 @@
       "skills": [
         "C++",
         "Docker",
+        "English",
         "Git",
         "Go",
         "Kubernetes",
@@ -43,6 +44,7 @@
       "url": "https://jobs.ashbyhq.com/snowflake/ab028e3c-c1cf-4455-8915-8e4e6b0cc9e8",
       "skills": [
         "C++",
+        "English",
         "Java"
       ]
     },
@@ -52,6 +54,7 @@
       "company": "SkelTech  GmbH",
       "url": "https://www.arbeitnow.com/jobs/companies/skeltech-gmbh/werkstudent-digital-marketing-web-design-inklusive-masterforderung-frechen-96841",
       "skills": [
+        "Adobe Creative Suite",
         "CSS",
         "Figma",
         "HTML"
@@ -64,6 +67,7 @@
       "company": "WBS.LEGAL",
       "url": "https://www.arbeitnow.com/jobs/companies/wbslegal/it-spezialist-in-als-werkstudent-in-transformationsprojekt-buchhaltung-cologne-137385",
       "skills": [
+        "German",
         "Python",
         "REST APIs"
       ],
@@ -86,6 +90,8 @@
       "company": "AMI PARIS",
       "url": "https://www.arbeitnow.fr/jobs/companies/ami-paris/stage-assistante-styliste-h-f-paris-50414",
       "skills": [
+        "English",
+        "French",
         "Illustrator",
         "Photoshop"
       ]
@@ -95,7 +101,11 @@
       "title": "Working Student - Business and Office Administrator (40-50%)",
       "company": "Wingtra 2",
       "url": "https://www.arbeitnow.ch/jobs/companies/wingtra-2/working-student-business-and-office-administrator-40-50-zurich-201807",
-      "skills": []
+      "skills": [
+        "English",
+        "Event planning",
+        "German"
+      ]
     },
     {
       "id": "arbeitnow-werkstudent-hr-business-intelligence-analytics-gouda-341135",
@@ -103,6 +113,7 @@
       "company": "Centric",
       "url": "https://www.arbeitnow.nl/jobs/companies/centric/werkstudent-hr-business-intelligence-analytics-gouda-341135",
       "skills": [
+        "Dutch",
         "Excel"
       ],
       "note": "Power BI is only preferred, and SQL is only an interest."
@@ -113,6 +124,8 @@
       "company": "1KOMMA5˚",
       "url": "https://www.arbeitnow.com/jobs/companies/1komma50/praktikantin-ai-automation-operations-berlin-187434",
       "skills": [
+        "English",
+        "German",
         "Git",
         "JavaScript",
         "LLMs",
@@ -127,7 +140,10 @@
       "title": "Solutions Engineer intern",
       "company": "Bigblue",
       "url": "https://www.arbeitnow.fr/jobs/companies/bigblue/solutions-engineer-intern-paris-304655",
-      "skills": [],
+      "skills": [
+        "English",
+        "French"
+      ],
       "note": "REST APIs, SQL and data analysis are only under \"Bonus\"."
     },
     {
@@ -136,7 +152,9 @@
       "company": "INUIKII AG",
       "url": "https://www.arbeitnow.ch/jobs/companies/inuikii-ag/graphic-design-intern-80-100-zurich-394786",
       "skills": [
+        "Adobe Creative Suite",
         "Figma",
+        "Graphic design",
         "Illustrator",
         "InDesign",
         "Photoshop"
@@ -148,6 +166,8 @@
       "company": "Firemetrics GmbH",
       "url": "https://www.arbeitnow.com/jobs/companies/firemetrics-gmbh/werkstudentin-data-engineering-medizininformatik-100-remote-berlin-92729",
       "skills": [
+        "English",
+        "German",
         "Python",
         "SQL"
       ],
@@ -159,6 +179,7 @@
       "company": "Climeworks",
       "url": "https://www.arbeitnow.ch/jobs/companies/climeworks/intern-in-data-and-ai-products-80-100-zurich-223585",
       "skills": [
+        "English",
         "Python",
         "SQL"
       ]

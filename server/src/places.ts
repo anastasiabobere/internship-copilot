@@ -1,25 +1,26 @@
+import { countries } from './config/countries.ts';
 import type { SourceId } from './types.ts';
 
-export type Place = 'riga' | 'remote' | 'europe' | 'elsewhere' | 'unclear';
+/** What a user can pick: Riga, remote, all of Europe, or single countries. */
+export const places = [
+  { id: 'riga', name: 'Riga' },
+  { id: 'remote', name: 'Remote' },
+  { id: 'europe', name: 'All of Europe' },
+  ...countries.map(({ id, name }) => ({ id, name })),
+];
 
 const words = (list: string) =>
   new RegExp(`(?<![a-z])(${list.trim().split(/\s*[,\n]\s*/).join('|')})(?![a-z])`);
 
-const RIGA = words('riga, latvia, latvija');
+const RIGA = /(?<![a-z])riga(?![a-z])|^\s*latvi(a|ja)\s*$/;
 const REMOTE = words('remote, homeoffice, home office, work from home');
-
-const EUROPE = words(`
-  europe, eu, emea, dach, benelux, nordics, baltics,
-  austria, belgium, bulgaria, croatia, cyprus, czechia, czech republic, denmark, estonia, finland,
-  france, germany, deutschland, duitsland, greece, hungary, iceland, ireland, italy, lithuania, luxembourg,
-  malta, netherlands, nederland, norway, poland, portugal, romania, serbia, slovakia, slovenia, spain, sweden,
-  switzerland, schweiz, suisse, ukraine, united kingdom, uk, england, scotland, wales,
-  aarhus, amsterdam, athens, barcelona, belgrade, berlin, berlijn, bristol, brussels, bucharest, budapest,
-  cambridge, cologne, copenhagen, dublin, dusseldorf, edinburgh, essen, frankfurt, gdansk, geneva, hamburg,
-  helsinki, koln, krakow, lausanne, leipzig, lisbon, london, lyon, madrid, manchester, milan, munich, munchen,
-  oslo, paris, porto, prague, reykjavik, rome, rotterdam, sofia, stockholm, stuttgart, tallinn, utrecht,
-  valencia, vienna, vilnius, warsaw, wroclaw, zurich
-`);
+const EUROPE = words('europe, eu, emea');
+const COUNTRIES = countries.map(({ id, words: list, code }) => ({
+  id,
+  name: words(list),
+  /** Snowflake writes "DE-Berlin" and "PL-Warsaw". */
+  code: code ? new RegExp(`(^|[\\s-])${code}-`) : null,
+}));
 
 const ELSEWHERE = words(`
   usa, us, united states, canada, mexico, brazil, chile, argentina, singapore, south korea, japan, china,
@@ -30,22 +31,21 @@ const ELSEWHERE = words(`
 `);
 /** "Austin, TX" or "Denver, CO". Checked with capitals, so ordinary words do not match. */
 const US_STATE = /, (AZ|CA|CO|DC|FL|GA|HI|IL|MA|NC|NJ|NY|OR|PA|TX|UT|VA|WA)\b/;
-/** Snowflake writes "DE-Berlin" and "PL-Warsaw". */
-const EUROPEAN_CODE = /(^|[\s-])(DE|PL|FR|NL|UK|ES|SE|CH|IE)-/;
 
 const simplify = (text: string) =>
   text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
 
-function read(text: string): Place[] {
+function read(text: string): string[] {
   const simple = simplify(text);
-  const inRiga = RIGA.test(simple);
-  const inEurope = inRiga || EUROPE.test(simple) || EUROPEAN_CODE.test(text);
+  const found = COUNTRIES.filter(({ name, code }) => name.test(simple) || code?.test(text)).map(({ id }) => id);
+  const inEurope = found.length > 0 || EUROPE.test(simple);
   if (!inEurope && (ELSEWHERE.test(simple) || US_STATE.test(text))) return ['elsewhere'];
-  const places: Place[] = [];
-  if (inRiga) places.push('riga');
-  if (REMOTE.test(simple)) places.push('remote');
-  if (inEurope) places.push('europe');
-  return places;
+  return [
+    ...(RIGA.test(simple) ? ['riga'] : []),
+    ...(REMOTE.test(simple) ? ['remote'] : []),
+    ...(inEurope ? ['europe'] : []),
+    ...found,
+  ];
 }
 
 export interface PlaceInput {
@@ -57,10 +57,13 @@ export interface PlaceInput {
   foundLocation?: string | null;
 }
 
-/** Which of our place groups a job belongs to. A job can be in more than one. */
-export function placesOf(job: PlaceInput): Place[] {
+/**
+ * Every place a job belongs to, for example ["riga", "europe", "latvia"].
+ * "elsewhere" means outside Europe and "unclear" means the ad does not say.
+ */
+export function placesOf(job: PlaceInput): string[] {
   // "In-Office" says nothing, so then look at the title ("Intern - Lisbon") and the ad's text.
-  let places: Place[] = [];
+  let places: string[] = [];
   for (const text of [job.location, job.title, job.foundLocation]) {
     if (text) places = read(text);
     if (places.length > 0) break;

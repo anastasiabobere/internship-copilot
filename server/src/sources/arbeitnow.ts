@@ -26,19 +26,39 @@ const jobSchema = z.object({
   created_at: z.number(),
 });
 
+/**
+ * Arbeitnow ends each ad with a link such as "Find more English Speaking Jobs in Germany on
+ * Arbeitnow". Its words change from day to day, so without this the ad would look new each time
+ * and the AI would read it again.
+ */
+const FOOTER = /\n+Find [^\n]*Jobs(?: in ([^\n]+?))? on Arbeitnow\s*$/i;
+
+/** Splits an ad into its own text and the country from the footer. */
+export function splitFooter(text: string): { description: string; country: string | null } {
+  const country = text.match(FOOTER)?.[1] ?? null;
+  return { description: text.replace(FOOTER, '').trimEnd(), country };
+}
+
+/** "Gilching" says little, "Gilching, Germany" is clear. */
+const withCountry = (city: string, country: string | null) =>
+  !country || city.toLowerCase().includes(country.toLowerCase()) ? city : [city, country].filter(Boolean).join(', ');
+
 export function normalizeArbeitnow(items: unknown[]): FetchResult {
-  return normalizeEach(items, jobSchema, 'Arbeitnow', (job) => ({
-    source: 'arbeitnow',
-    externalId: job.slug,
-    url: job.url,
-    companyName: cleanText(job.company_name),
-    title: cleanText(job.title),
-    location: cleanText(job.location) || null,
-    remote: job.remote,
-    jobTypes: job.job_types,
-    description: htmlToText(job.description),
-    postedAt: new Date(job.created_at * 1000),
-  }));
+  return normalizeEach(items, jobSchema, 'Arbeitnow', (job) => {
+    const { description, country } = splitFooter(htmlToText(job.description));
+    return {
+      source: 'arbeitnow',
+      externalId: job.slug,
+      url: job.url,
+      companyName: cleanText(job.company_name),
+      title: cleanText(job.title),
+      location: withCountry(cleanText(job.location), country) || null,
+      remote: job.remote,
+      jobTypes: job.job_types,
+      description,
+      postedAt: new Date(job.created_at * 1000),
+    };
+  });
 }
 
 export const arbeitnow: SourceAdapter = {

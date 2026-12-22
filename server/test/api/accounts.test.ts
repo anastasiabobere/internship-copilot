@@ -24,7 +24,7 @@ const signIn = (email: string, password: string) => send('POST', '/api/auth/sign
 describe('without signing in', () => {
   it.each([
     ['GET', '/api/me'], ['PUT', '/api/me'], ['GET', '/api/me/export'], ['GET', '/api/jobs'],
-    ['PUT', '/api/jobs/1'], ['GET', '/api/scout'], ['POST', '/api/scout'], ['GET', '/api/skills'],
+    ['PUT', '/api/jobs/1'], ['GET', '/api/scout'], ['POST', '/api/scout'], ['GET', '/api/options'],
   ])('%s %s is refused', async (method, path) => {
     const body = method === 'GET' ? undefined : {};
     expect((await send(method, path, body)).status).toBe(401);

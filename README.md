@@ -35,7 +35,7 @@ flowchart LR
 
 - **Scores are not stored.** The server works them out from the user's skills and each ad's skills on every request, so they are never out of date.
 - **Radar positions** come from a pure function in `client/src/radar.ts`. Distance shows the score. The angle comes from the job's ID, and only the angle changes to avoid overlaps.
-- **Places:** `server/src/places.ts` sorts each job into Riga, Remote, Europe or elsewhere. Unclear ones stay visible with a label.
+- **Your search:** you pick kinds of internship, working hours and places (Riga, remote, all of Europe or single countries). `server/src/search.ts` compares them with each job. The kind comes from the ad's title and the hours from its text, by simple rules in our code. Ads that do not state their hours or place stay visible with a label.
 - **Old ads:** a job that no scout has seen for 14 days leaves the radar, but stays in the tracker.
 - **Local only:** the server listens only on this computer and refuses unknown host names.
 
@@ -62,7 +62,8 @@ flowchart LR
 
 - Groq only extracts facts from an ad: required skills, location, deadline, and whether it is an internship. It never decides the match score.
 - **Checked by our code:** a skill, location or deadline is kept only if the ad's own text contains it. A deadline without a year is left empty.
-- **One skill list:** `server/src/config/skills.ts` maps "JS" and "JavaScript" to one skill. Required skills outside the list are saved in `otherSkills`.
+- **One skill list:** `server/src/config/skills.ts` maps "JS" and "JavaScript" to one skill, for tech, business, design and languages. Required skills outside the list are saved in `otherSkills` as the ad writes them. They count for the score too, and users can add their own skills.
+- **Reading order:** the daily AI limit goes first to ads that fit a user's search. Raising `EXTRACTION_VERSION` makes the AI read older ads again.
 - **Read once:** results are cached by a hash of the title and description. An invalid answer gets one retry, then the ad is marked as failed.
 - **Limits:** if the Groq limit is reached, reading stops and the remaining ads wait for the next run.
 - **Match score:** `round(100 * required skills the user has / all required skills)`, or null if the ad lists no skills.
@@ -101,6 +102,8 @@ You need Node.js 24 and PostgreSQL.
 | `server/src/api/` | API endpoints and live scout progress |
 | `server/src/auth.ts` | Sign-in rules |
 | `server/src/daily.ts`, `server/src/alerts.ts` | The daily run and its emails |
+| `server/src/search.ts` | Decides which jobs fit a user's search |
+| `server/src/config/roles.ts`, `countries.ts` | Words that mark a role or a country |
 | `server/src/places.ts` | Sorts jobs by place |
 | `server/src/config/tips.ts` | One "Close the gap" tip per skill |
 | `client/src/components/` | The screens |
@@ -116,6 +119,8 @@ To add a source, write an adapter, list it in `server/src/sources/index.ts`, and
 |---|---|---|
 | First version | 68% (38 of 56) | 100% (38 of 38) |
 | Clearer rules for optional skills | 100% (38 of 38) | 100% (38 of 38) |
+
+These results are for the first, mostly technical skill list. The prompt now also finds languages and non-technical skills. The correct answers were updated for that, but they still need a check by hand and a new measurement.
 
 Model: `openai/gpt-oss-120b`, 22 December 2026. The correct answers were drafted by an AI assistant and then checked by hand. The prompt was improved using these same 15 ads, so expect lower numbers on new ads.
 

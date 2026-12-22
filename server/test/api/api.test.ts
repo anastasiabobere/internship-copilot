@@ -30,7 +30,12 @@ describe('profile', () => {
   });
 
   it.each([
-    [{ skills: ['Wizardry'] }],
+    [{ skills: ['x'.repeat(61)] }],
+    [{ skills: ['  '] }],
+    [{ skills: ['!!!'] }],
+    [{ skills: Array.from({ length: 201 }, (_, i) => `Skill ${i}`) }],
+    [{ roles: ['wizard'] }],
+    [{ hours: ['never'] }],
     [{ places: ['mars'] }],
     [{ name: 'x'.repeat(61) }],
     [{ plan: 'pro' }],
@@ -40,7 +45,38 @@ describe('profile', () => {
   ])('rejects %j', async (body) => expect((await ana.put('/api/me', body)).status).toBe(400));
 });
 
+it('keeps own skills, with official names for known ones and no repeats', async () => {
+  const { body } = await ana.put('/api/me', { skills: ['js', 'JavaScript', ' Bee  keeping ', 'bee keeping'] });
+  expect(body.skills).toEqual(['JavaScript', 'bee keeping']);
+});
+
+it('offers every choice for the setup screen', async () => {
+  const { body } = await ana.get('/api/options');
+  expect(body.roles).toContainEqual(expect.objectContaining({ id: 'finance', name: 'Finance' }));
+  expect(body.places.map(({ id }: { id: string }) => id)).toEqual(expect.arrayContaining(['riga', 'remote', 'latvia']));
+  expect(body.skillGroups.at(-1).name).toBe('Languages');
+});
+
 describe('jobs', () => {
+  it('counts required skills outside our list', async () => {
+    await addJob({ title: 'Web', skills: ['Python'], otherSkills: ['Webflow'] });
+    expect((await ana.jobs())[0]).toMatchObject({ score: 50, reading: 'scored', gaps: [{ name: 'Webflow' }] });
+    await ana.put('/api/me', { skills: ['Python', 'webflow'] });
+    expect((await ana.jobs())[0]).toMatchObject({ score: 100, have: ['Python', 'Webflow'], gaps: [] });
+  });
+
+  it('keeps to the chosen roles, hours and countries', async () => {
+    await addJob({ title: 'Finance Intern', location: 'Berlin', description: 'Teilzeit' });
+    await addJob({ title: 'Tax Intern', location: 'Berlin' });
+    await addJob({ title: 'Audit Intern', location: 'Paris' });
+    await addJob({ title: 'Software Intern', location: 'Berlin' });
+    const titles = async () => (await ana.jobs()).map(({ title }) => title);
+    await ana.put('/api/me', { roles: ['finance'], places: ['germany'] });
+    expect(await titles()).toEqual(['Finance Intern', 'Tax Intern']);
+    await ana.put('/api/me', { hours: ['full'] });
+    expect(await titles()).toEqual(['Tax Intern']); // It does not state its hours, so it stays.
+  });
+
   it('scores jobs, best first, with tips for missing skills', async () => {
     await addJob({ title: 'Half', skills: ['Python', 'SQL'] });
     await addJob({ title: 'Full', skills: ['Python', 'Git'] });

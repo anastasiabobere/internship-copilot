@@ -8,7 +8,7 @@ import { sendEmail } from '../../src/email.ts';
 
 export const ORIGIN = 'http://localhost:5173';
 export const PASSWORD = 'correct horse battery';
-export const profile = { name: 'Ana', skills: ['Python', 'Git'], places: ['riga', 'europe'] };
+export const profile = { name: 'Ana', skills: ['Python', 'Git'], places: ['riga', 'europe'], roles: [], hours: [] };
 
 let server: Server;
 export let base = '';
@@ -98,6 +98,8 @@ export async function newUser(email: string): Promise<TestUser> {
 interface JobInput {
   title: string;
   skills?: string[];
+  otherSkills?: string[];
+  description?: string;
   status?: 'pending' | 'done';
   location?: string;
   isInternship?: boolean;
@@ -106,7 +108,7 @@ interface JobInput {
 }
 let count = 0;
 export async function addJob(input: JobInput) {
-  const { title, skills = [], status = 'done', location = 'Riga', isInternship = true } = input;
+  const { title, skills = [], otherSkills = [], description = 'x', status = 'done', location = 'Riga', isInternship = true } = input;
   const id = String(++count);
   const job = await db.job.create({
     data: {
@@ -115,13 +117,13 @@ export async function addJob(input: JobInput) {
       url: `https://example.com/${id}`,
       title,
       location,
-      description: 'x',
+      description,
       fingerprint: id,
       firstSeenAt: input.firstSeenAt ?? new Date(),
       lastSeenAt: input.lastSeenAt ?? new Date(),
       company: { create: { name: `Company ${id}`, nameKey: id } },
       extraction: {
-        create: { textHash: id, status, skills, isInternship: status === 'done' ? isInternship : null },
+        create: { textHash: id, status, skills, otherSkills, isInternship: status === 'done' ? isInternship : null },
       },
     },
   });

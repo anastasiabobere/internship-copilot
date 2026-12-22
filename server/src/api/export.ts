@@ -11,10 +11,13 @@ export async function exportFor(user: User) {
     }),
     db.session.findMany({ where: { userId: user.id }, orderBy: { createdAt: 'desc' } }),
   ]);
-  const { name, email, emailVerified, createdAt, skills, places, plan, emailAlerts, pausedAt, lastAlertDay } = user;
+  const { name, email, emailVerified, createdAt, skills, roles, hours, places, plan, emailAlerts, pausedAt, lastAlertDay } =
+    user;
   return {
     exportedAt: new Date(),
-    account: { name, email, emailVerified, createdAt, skills, places, plan, emailAlerts, pausedAt, lastAlertDay },
+    account: {
+      name, email, emailVerified, createdAt, skills, roles, hours, places, plan, emailAlerts, pausedAt, lastAlertDay,
+    },
     jobs: jobs.map(({ job, stage, hidden, alertedAt, updatedAt }) => ({
       title: job.title,
       company: job.company.name,

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { BoardCompany } from '../src/config/companies.ts';
+import { textHash } from '../src/dedupe.ts';
 import { normalizeArbeitnow } from '../src/sources/arbeitnow.ts';
 import { normalizeAshby } from '../src/sources/ashby.ts';
 import { normalizeGreenhouse } from '../src/sources/greenhouse.ts';
@@ -102,5 +103,24 @@ describe('field mapping', () => {
   it('rejects links that are not web addresses', () => {
     const [job] = fixture('arbeitnow').data;
     expect(normalizeArbeitnow([{ ...job, url: 'javascript:alert(1)' }]).jobs).toEqual([]);
+  });
+});
+
+describe('the footer that Arbeitnow adds', () => {
+  const [job] = fixture('arbeitnow').data;
+  const read = (footer: string, location = 'Gilching') =>
+    normalizeArbeitnow([{ ...job, location, description: `<p>Find people who like tea.</p><p>${footer}</p>` }]).jobs[0]!;
+  const german = read('Find <a href="x">Jobs in Germany</a> on Arbeitnow');
+
+  it('does not make the same ad look new', () => {
+    const later = read('Find more <a href="x">English Speaking Jobs in Germany</a> on <a href="y">Arbeitnow</a>');
+    expect(german.description).toBe('Find people who like tea.');
+    expect(textHash(later)).toBe(textHash(german));
+  });
+
+  it('tells us the country', () => {
+    expect(german.location).toBe('Gilching, Germany');
+    expect(read('Find Jobs in Germany on Arbeitnow', 'Berlin, Germany').location).toBe('Berlin, Germany');
+    expect(read('').location).toBe('Gilching');
   });
 });

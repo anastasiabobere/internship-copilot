@@ -1,6 +1,6 @@
 import { db } from '../db.ts';
-import { placesOf } from '../places.ts';
-import { extractFacts } from './extract.ts';
+import { fitsSearch, type Search, traitsOf } from '../search.ts';
+import { EXTRACTION_VERSION, extractFacts } from './extract.ts';
 import { type AskModel, GroqUnavailableError } from './groq.ts';
 
 export interface ReadSummary {
@@ -14,15 +14,33 @@ export interface ReadSummary {
 /** Called after each ad. `skills` is null if the ad could not be read. */
 export type OnAd = (summary: ReadSummary, title: string, skills: string[] | null) => void;
 
-/** Riga, remote and Europe first, then newest first. The daily limit should go to useful ads. */
+/** Used while nobody has set up a search yet. */
+const DEFAULT_SEARCH: Search = { roles: [], hours: [], places: ['remote', 'europe'] };
+
+/**
+ * The daily limit should go to useful ads: first those that fit a user's search, then new ads
+ * before ones that only need a second reading, then newest first.
+ */
 async function findPendingAds() {
   const jobs = await db.job.findMany({
-    where: { extraction: { status: 'pending' } },
+    where: { extraction: { version: { lt: EXTRACTION_VERSION } } },
+    include: { extraction: true },
     orderBy: [{ postedAt: { sort: 'desc', nulls: 'last' } }, { id: 'asc' }],
   });
   const ads = [...new Map(jobs.map((job) => [job.textHash, job])).values()];
-  const isFar = (job: (typeof ads)[number]) => Number(placesOf(job).includes('elsewhere'));
-  return ads.sort((a, b) => isFar(a) - isFar(b));
+  const users = await db.user.findMany({
+    where: { pausedAt: null, skills: { isEmpty: false } },
+    select: { roles: true, hours: true, places: true },
+  });
+  const searches = users.length > 0 ? users : [DEFAULT_SEARCH];
+  const rank = new Map(
+    ads.map((ad) => {
+      const traits = traitsOf(ad);
+      const isWanted = searches.some((search) => fitsSearch(search, traits));
+      return [ad.id, (isWanted ? 0 : 2) + (ad.extraction.status === 'pending' ? 0 : 1)];
+    }),
+  );
+  return ads.sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
 }
 
 /** Read every ad text the AI has not seen yet. Safe to stop and run again. */
@@ -38,7 +56,7 @@ export async function readPendingAds(
   for (const ad of ads) {
     // Another run may have read this ad while we were waiting for Groq.
     const row = await db.extraction.findUnique({ where: { textHash: ad.textHash } });
-    if (row?.status !== 'pending') {
+    if (!row || row.version >= EXTRACTION_VERSION) {
       summary.total--;
       continue;
     }
@@ -56,17 +74,23 @@ export async function readPendingAds(
     await db.extraction.update({
       where: { textHash: ad.textHash },
       data: {
-        status: result.ok ? 'done' : 'failed',
-        error: result.ok ? null : result.error,
-        ...facts,
-        deadline: facts?.deadline ? new Date(facts.deadline) : null,
-        model,
-        readAt: new Date(),
+        version: EXTRACTION_VERSION,
+        // If a second reading fails, the older result is still better than nothing.
+        ...(facts || row.status !== 'done'
+          ? {
+              status: result.ok ? 'done' : 'failed',
+              error: result.ok ? null : result.error,
+              ...facts,
+              deadline: facts?.deadline ? new Date(facts.deadline) : null,
+              model,
+              readAt: new Date(),
+            }
+          : {}),
       },
     });
     if (result.ok) summary.read++;
     else summary.failed++;
-    onAd(summary, ad.title, facts?.skills ?? null);
+    onAd(summary, ad.title, facts && [...facts.skills, ...facts.otherSkills]);
   }
   return summary;
 }
