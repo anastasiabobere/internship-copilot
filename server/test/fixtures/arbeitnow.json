@@ -1,0 +1,48 @@
+{
+  "data": [
+    {
+      "slug": "working-student-prototyping-munich-392455",
+      "company_name": "Starforge",
+      "title": "Working Student, Prototyping (m/w/d)",
+      "description": "<h1>About Starforge</h1><p style=\"min-height:1.5em\">Starforge is on a mission to make fusion energy a practical utility by factory manufacturing modular, fleet-deployable fusion reactors.<br />We are fusion's Henry Ford moment.</p><p style=\"min-height:1.5em\">Our first reactor product line, Unit One, is a 250 MWe spherical tokamak, built from demountable high-temperature superconducting magnets and designed in modular blocks so that every component can be factory-manufactured as well as replaced on site.</p><p style=\"min-height:1.5em\">Our team comes from the Max Planck Institute for Plasma Physics, MIT, Commonwealth Fusion Systems, Tokamak Energy, KIT, Lilium, and GE.</p><p style=\"min-height:",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/companies/starforge/working-student-prototyping-munich-392455",
+      "tags": [
+        "Engineering"
+      ],
+      "job_types": [
+        "Full Time"
+      ],
+      "location": "Munich (Garching)",
+      "created_at": 1797943213
+    },
+    {
+      "slug": "senior-research-engineer-on-device-berlin-430347",
+      "company_name": "AssemblyAI",
+      "title": "Senior Research Engineer, On-Device",
+      "description": "<div class=\"content-intro\"><h3><strong>Why AssemblyAI</strong></h3>\n<p>AssemblyAI builds the best-in-class Voice AI models powering the next generation of voice applications. We have a lab, and we also power our own models in our own proprietary inference environment. Our models serve 500M+ inference calls monthly, and process nearly 2 million hours of audio daily. The Voice AI space is at an inflection point; we're looking for the best talent we can find to join a rapidly scaling team that's defining the future of the industry.</p>\n<p>We are one of the most capital-efficient AI companies on the planet - and are rapidly approaching $1M ARR per employee. We sit among the top 5 most revenue-de",
+      "remote": false,
+      "url": "https://www.arbeitnow.com/jobs/companies/assemblyai/senior-research-engineer-on-device-berlin-430347",
+      "tags": [],
+      "job_types": [],
+      "location": "Berlin, Germany",
+      "created_at": 1797950730
+    }
+  ],
+  "links": {
+    "first": "https://www.arbeitnow.com/api/job-board-api?page=1",
+    "last": null,
+    "prev": null,
+    "next": "https://www.arbeitnow.com/api/job-board-api?page=2"
+  },
+  "meta": {
+    "current_page": 1,
+    "current_page_url": "https://www.arbeitnow.com/api/job-board-api?page=1",
+    "from": 1,
+    "path": "https://www.arbeitnow.com/api/job-board-api",
+    "per_page": 300,
+    "to": 300,
+    "terms": "This is a free public API for jobs, please do not abuse. I would appreciate linking back to the site. By using the API, you agree to the terms of service present on Arbeitnow.com. For commercial use, please get in touch and propose a monthly fee in €. In general, donations are welcome: https://paypal.me/adithyasri",
+    "info": "Jobs are updated every hour and order by the `created_at` timestamp. Use `?page=` to paginate. Read more information here: https://www.arbeitnow.com/blog/job-board-api"
+  }
+}

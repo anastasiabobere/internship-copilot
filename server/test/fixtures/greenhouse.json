@@ -1,0 +1,149 @@
+{
+  "jobs": [
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/graphcore/jobs/8894738002",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": true
+        }
+      ],
+      "education": "education_required",
+      "internal_job_id": 6562589002,
+      "location": {
+        "name": "Bristol, UK; Cambridge, UK; London, UK"
+      },
+      "metadata": [
+        {
+          "id": 5143264002,
+          "name": "If part time (Number of hours)",
+          "value": "0.0",
+          "value_type": "number"
+        },
+        {
+          "id": 98848339002,
+          "name": "Number of positions",
+          "value": "8.0",
+          "value_type": "number"
+        }
+      ],
+      "id": 8894738002,
+      "updated_at": "2026-12-11T04:44:12-05:00",
+      "requisition_id": "1915",
+      "title": "AI Technology PhD Research Internship",
+      "company_name": "Graphcore",
+      "first_published": "2026-10-20T05:43:41-04:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;p&gt;&lt;strong&gt;Location: &lt;/strong&gt;UK based from either our Bristol, Cambridge or London office.&lt;/p&gt;\n&lt;h3&gt;Research PhD Internship &amp;nbsp;&lt;/h3&gt;\n&lt;p&gt;Explore a research career at Graphcore through a PhD internship, gaining hands-on experience on real projects. You’ll bring fresh ideas, put your learning into practice and help shape what we’re creating. Along the way, you’ll tackle challenging problems with a team who welcome your questions and support you as you build your skills and confidence.&lt;/p&gt;\n&lt;h3&gt;What you’ll work on&lt;/h3&gt;\n&lt;p&gt;Explore how your research could inform the next generation of AI compute, working alongside researchers ",
+      "departments": [
+        {
+          "id": 4022173002,
+          "name": "Research",
+          "child_ids": [],
+          "parent_id": 4134562002
+        }
+      ],
+      "offices": [
+        {
+          "id": 4010843002,
+          "name": "Bristol",
+          "location": "Bristol, UK",
+          "child_ids": [],
+          "parent_id": 4031346002
+        },
+        {
+          "id": 4016430002,
+          "name": "Cambridge",
+          "location": "Cambridge, UK",
+          "child_ids": [],
+          "parent_id": 4031346002
+        },
+        {
+          "id": 4010848002,
+          "name": "London",
+          "location": "London, UK",
+          "child_ids": [],
+          "parent_id": 4031346002
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": null
+    },
+    {
+      "absolute_url": "https://job-boards.greenhouse.io/graphcore/jobs/8949698002",
+      "data_compliance": [
+        {
+          "type": "gdpr",
+          "requires_consent": false,
+          "requires_processing_consent": false,
+          "requires_retention_consent": false,
+          "retention_period": null,
+          "demographic_data_consent_applies": false
+        }
+      ],
+      "internal_job_id": 6586860002,
+      "location": {
+        "name": "Austin, Texas, United States"
+      },
+      "metadata": [
+        {
+          "id": 5143264002,
+          "name": "If part time (Number of hours)",
+          "value": "0.0",
+          "value_type": "number"
+        },
+        {
+          "id": 98848339002,
+          "name": "Number of positions",
+          "value": "1.0",
+          "value_type": "number"
+        }
+      ],
+      "id": 8949698002,
+      "updated_at": "2026-12-11T04:44:12-05:00",
+      "requisition_id": "1957",
+      "title": "AI Platform Architect",
+      "company_name": "Graphcore",
+      "first_published": "2026-11-18T08:01:14-05:00",
+      "language": "en",
+      "application_deadline": null,
+      "content": "&lt;p&gt;&lt;strong&gt;About us&lt;/strong&gt;&lt;/p&gt;\n&lt;p&gt;Graphcore is one of the world’s leading innovators in Artificial Intelligence compute.&amp;nbsp;&lt;/p&gt;\n&lt;p&gt;It is developing hardware, software and systems infrastructure that will unlock the next generation of AI breakthroughs and power the widespread adoption of AI solutions across every industry. &amp;nbsp;&amp;nbsp;&lt;/p&gt;\n&lt;p&gt;As part of the SoftBank Group, Graphcore&amp;nbsp;is a member of an elite family of companies responsible for some of the world’s most transformative technologies. Together, they share a bold vision: to enable Artificial Super Intelligence and ensure its benefits are accessible to eve",
+      "departments": [
+        {
+          "id": 4134617002,
+          "name": "Advanced Architecture",
+          "child_ids": [],
+          "parent_id": 4134599002
+        }
+      ],
+      "offices": [
+        {
+          "id": 4114804002,
+          "name": "US - Austin",
+          "location": "Austin, Texas, United States",
+          "child_ids": [],
+          "parent_id": 4031347002
+        },
+        {
+          "id": 4120144002,
+          "name": "US - Milpitas",
+          "location": "Milpitas, California, United States",
+          "child_ids": [],
+          "parent_id": 4031347002
+        }
+      ],
+      "ai_disclaimer": null,
+      "include_ai_disclaimer": null,
+      "ai_opt_out_request_url": null
+    }
+  ],
+  "meta": {
+    "total": 2
+  }
+}

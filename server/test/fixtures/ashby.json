@@ -1,0 +1,53 @@
+{
+  "jobs": [
+    {
+      "id": "5649e368-88e0-4c0f-b263-a007b53b4694",
+      "title": "Internship Hardware (m/f/d)",
+      "department": "Engineering",
+      "team": "Hardware R&D",
+      "employmentType": "FullTime",
+      "location": "Stuttgart Schockenriedstr. 17",
+      "secondaryLocations": [],
+      "publishedAt": "2026-02-05T14:37:24.957+00:00",
+      "isListed": true,
+      "isRemote": false,
+      "workplaceType": "OnSite",
+      "address": {
+        "postalAddress": {
+          "addressRegion": "Baden-Württemberg ",
+          "addressCountry": "Germany",
+          "addressLocality": "Stuttgart"
+        }
+      },
+      "jobUrl": "https://jobs.ashbyhq.com/sereact/5649e368-88e0-4c0f-b263-a007b53b4694",
+      "applyUrl": "https://jobs.ashbyhq.com/sereact/5649e368-88e0-4c0f-b263-a007b53b4694/application",
+      "descriptionHtml": "<h2><strong>Who We Are:</strong></h2><p style=\"min-height:1.5em\">We build the intelligence that lets robots sense, reason, and act in the real world—moving beyond the lab and into everyday industrial settings like warehouses and factories. Our technology closes the automation gaps that traditional systems can’t solve. We are on a mission to redefine how physical work gets done, and we’re looking for curious, bold thinkers to help shape the future of robotics with us.</p><p style=\"min-height:1.5em\"></p><h2><strong>Overview:</strong></h2><p style=\"min-height:1.5em\">We’re looking for motivated students and engineers eager to put their university knowledge into practice—bridging the gap between ",
+      "descriptionPlain": "WHO WE ARE:\n\nWe build the intelligence that lets robots sense, reason, and act in the real world—moving beyond the lab and into everyday industrial settings like warehouses and factories. Our technology closes the automation gaps that traditional systems can’t solve. We are on a mission to redefine how physical work gets done, and we’re looking for curious, bold thinkers to help shape the future of robotics with us.\n\n\n\n\nOVERVIEW:\n\nWe’re looking for motivated students and engineers eager to put their university knowledge into practice—bridging the gap between academic theory and hands-on, solution-driven work.\n\n\n\n\nYOUR RESPONSIBILITIES:\n\n - Design and develop robotic cells\n\n - Build prototype"
+    },
+    {
+      "id": "c21154e2-b9a4-4e3c-bb38-5b468b1aac74",
+      "title": "Account Executive (m/f/d) - Europe",
+      "department": "G2M",
+      "team": "Sales",
+      "employmentType": "FullTime",
+      "location": "London",
+      "secondaryLocations": [],
+      "publishedAt": "2026-12-21T12:31:53.326+00:00",
+      "isListed": true,
+      "isRemote": true,
+      "workplaceType": "Remote",
+      "address": {
+        "postalAddress": {
+          "addressRegion": "Greater London",
+          "addressCountry": "United Kingdom",
+          "addressLocality": "London"
+        }
+      },
+      "jobUrl": "https://jobs.ashbyhq.com/sereact/c21154e2-b9a4-4e3c-bb38-5b468b1aac74",
+      "applyUrl": "https://jobs.ashbyhq.com/sereact/c21154e2-b9a4-4e3c-bb38-5b468b1aac74/application",
+      "descriptionHtml": "<p style=\"min-height:1.5em\">Accounts Executive (m/f/d) · Europe, Remote first/Hybrid · Reports to the: Director of New Business · Full-time<br /><br /><strong>Who We Are:</strong></p><p style=\"min-height:1.5em\">We build the intelligence that lets robots sense, reason, and act in the real world—moving beyond the lab and into everyday industrial settings like warehouses and factories. Our technology closes the automation gaps that traditional systems can’t solve. We are on a mission to redefine how physical work gets done, and we’re looking for curious, bold thinkers to help shape the future of robotics with us.</p><h1><strong>Overview:</strong></h1><p style=\"min-height:1.5em\">We are looking f",
+      "descriptionPlain": "Accounts Executive (m/f/d) · Europe, Remote first/Hybrid · Reports to the: Director of New Business · Full-time\n\nWho We Are:\n\nWe build the intelligence that lets robots sense, reason, and act in the real world—moving beyond the lab and into everyday industrial settings like warehouses and factories. Our technology closes the automation gaps that traditional systems can’t solve. We are on a mission to redefine how physical work gets done, and we’re looking for curious, bold thinkers to help shape the future of robotics with us.\n\n\nOVERVIEW:\n\nWe are looking for a dynamic Account Executive to expand our business and shape our market entry and customer journey. You will collaborate with internal "
+    }
+  ],
+  "apiVersion": "1"
+}
