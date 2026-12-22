@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Internship Copilot</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@400;500;600&display=swap">
+<style>
+body{margin:0;background:#0E1F24}
+a{color:#9AD4E6}a:hover{color:#E9F1EE}
+button,input{font-family:inherit}
+button{cursor:pointer}
+button:hover{filter:brightness(1.12)}
+button:focus-visible,input:focus-visible{outline:3px solid #FFC9A3;outline-offset:2px}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.sweep{animation:sweep 7s linear infinite}
+@media (prefers-reduced-motion:no-preference){.blip{transition:left .7s cubic-bezier(.2,.8,.2,1),top .7s cubic-bezier(.2,.8,.2,1)}}
+@media (prefers-reduced-motion:reduce){.sweep{animation:none}}
+</style>
+</helmet>
+<div style="min-height: 940px; box-sizing: border-box; background: #0E1F24; color: #E9F1EE; font-family: Onest, system-ui, sans-serif; font-size: 16px; line-height: 1.5; display: flex; flex-direction: column">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding: 16px 32px; border-bottom: 1px solid #27434A">
+<div style="display: flex; align-items: center; gap: 12px; font-family: Unbounded, sans-serif; font-size: 16px; font-weight: 500">
+<svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><circle cx="14" cy="14" r="12.5" stroke="#9AD4E6" stroke-width="1.5"></circle><circle cx="14" cy="14" r="6.5" stroke="#9AD4E6" stroke-width="1.5"></circle><circle cx="19" cy="9" r="4" fill="#FF8A3D"></circle></svg>
+<span>Internship Copilot</span>
+</div>
+<sc-if value="{{ inApp }}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Main" style="display: flex; gap: 4px">
+<button onClick="{{ goRadar }}" aria-pressed="{{ isRadar }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; font-size: 16px; font-weight: 600; background: {{ radarTabBg }}; color: #E9F1EE">Radar</button>
+<button onClick="{{ goTracker }}" aria-pressed="{{ isTracker }}" style="min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; font-size: 16px; font-weight: 600; background: {{ trackerTabBg }}; color: #E9F1EE">Tracker ({{ trackedCount }})</button>
+</nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<span style="color: #A9BFC0; font-size: 15px">{{ scoutStatus }}</span>
+<button onClick="{{ toggleScout }}" style="min-height: 44px; padding: 0 18px; border: 1px solid #4A6B72; border-radius: 22px; background: transparent; color: #E9F1EE; font-size: 15px; font-weight: 600">{{ scoutAction }}</button>
+</div>
+</sc-if>
+</header>
+
+<sc-if value="{{ isSignup }}" hint-placeholder-val="{{ true }}">
+<main style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+<section style="flex: 1 1 480px; min-width: 0; box-sizing: border-box; padding: 64px 48px 48px; display: flex; flex-direction: column; gap: 24px; overflow: hidden; position: relative">
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 500; font-size: clamp(34px, 4vw, 56px); line-height: 1.12; letter-spacing: -0.02em; max-width: 640px; text-wrap: balance">Sign up once. Your scout keeps looking.</h1>
+<p style="margin: 0; font-size: 19px; color: #C4D5D5; max-width: 500px">It checks job sources every morning, reads each ad, and puts the internships that fit you closest to the centre.</p>
+<div aria-hidden="true" style="position: relative; width: min(100%, 440px); aspect-ratio: 1; margin: 16px auto 0">
+<svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%" fill="none" stroke="#33565E" stroke-width="0.35"><circle cx="50" cy="50" r="46" fill="#122930"></circle><circle cx="50" cy="50" r="34"></circle><circle cx="50" cy="50" r="22"></circle><circle cx="50" cy="50" r="10"></circle><path d="M50 4V96M4 50H96"></path></svg>
+<div class="sweep" style="position: absolute; inset: 4%; border-radius: 50%; background: conic-gradient(from 0deg, transparent 290deg, rgba(154,212,230,0.32) 360deg)"></div>
+<svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%"><circle cx="50" cy="50" r="2" fill="#E9F1EE"></circle><circle cx="62" cy="38" r="3.4" fill="#FF8A3D"></circle><circle cx="37" cy="58" r="3.4" fill="#FF8A3D"></circle><circle cx="28" cy="30" r="2.8" fill="#9AD4E6"></circle><circle cx="73" cy="66" r="2.8" fill="#9AD4E6"></circle><circle cx="48" cy="83" r="2.4" fill="#5F868E"></circle><circle cx="84" cy="36" r="2.4" fill="#5F868E"></circle></svg>
+</div>
+</section>
+<section style="flex: 1 1 480px; min-width: 0; box-sizing: border-box; background: #E9F1EE; color: #0E1F24; padding: 56px 48px; display: flex; flex-direction: column; gap: 26px; justify-content: center">
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 500; font-size: 26px; line-height: 1.25">Tell the scout what to look for</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">First name
+<input value="{{ name }}" onChange="{{ setName }}" autocomplete="off" style="height: 50px; box-sizing: border-box; width: 100%; padding: 0 14px; border: 1.5px solid #63797D; border-radius: 10px; background: #FFFFFF; color: #0E1F24; font-size: 16px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Email for new matches
+<input type="email" value="{{ email }}" onChange="{{ setEmail }}" autocomplete="off" style="height: 50px; box-sizing: border-box; width: 100%; padding: 0 14px; border: 1.5px solid #63797D; border-radius: 10px; background: #FFFFFF; color: #0E1F24; font-size: 16px"></label>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 600">Skills you have</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ skillChips }}" as="s" hint-placeholder-count="12">
+<button onClick="{{ s.toggle }}" aria-pressed="{{ s.on }}" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid {{ s.line }}; background: {{ s.bg }}; color: {{ s.fg }}; font-size: 15px; font-weight: 600">{{ s.name }}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-weight: 600">Where you could work</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ placeChips }}" as="p" hint-placeholder-count="3">
+<button onClick="{{ p.toggle }}" aria-pressed="{{ p.on }}" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid {{ p.line }}; background: {{ p.bg }}; color: {{ p.fg }}; font-size: 15px; font-weight: 600">{{ p.name }}</button>
+</sc-for>
+</div>
+</div>
+<button onClick="{{ startScan }}" style="min-height: 58px; border: 0; border-radius: 12px; background: #FF8A3D; color: #0E1F24; font-size: 18px; font-weight: 700">Create account and start scouting</button>
+<p style="margin: 0; font-size: 14px; color: #3F565B">Prototype: nothing you type here is sent or saved.</p>
+</section>
+</main>
+</sc-if>
+
+<sc-if value="{{ isScan }}" hint-placeholder-val="{{ false }}">
+<main style="flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 48px 80px; padding: 48px 32px">
+<div aria-hidden="true" style="position: relative; flex: 0 1 540px; min-width: 280px; aspect-ratio: 1">
+<svg viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%" fill="none" stroke="#33565E" stroke-width="0.35"><circle cx="50" cy="50" r="46" fill="#122930"></circle><circle cx="50" cy="50" r="38"></circle><circle cx="50" cy="50" r="30"></circle><circle cx="50" cy="50" r="22"></circle></svg>
+<div class="sweep" style="position: absolute; inset: 4%; border-radius: 50%; background: conic-gradient(from 0deg, transparent 280deg, rgba(154,212,230,0.4) 360deg)"></div>
+<sc-for list="{{ foundBlips }}" as="b" hint-placeholder-count="0">
+<div style="position: absolute; left: {{ b.left }}; top: {{ b.top }}; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: {{ b.bg }}"></div>
+</sc-for>
+</div>
+<div style="flex: 0 1 460px; min-width: 280px; display: flex; flex-direction: column; gap: 28px">
+<h1 aria-live="polite" style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 500; font-size: 36px; line-height: 1.2">{{ scanTitle }}</h1>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ sources }}" as="s" hint-placeholder-count="3">
+<div style="display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1px solid #33565E">
+<div><div style="font-weight: 600; font-size: 18px">{{ s.name }}</div><div style="color: #A9BFC0; font-size: 15px">{{ s.note }}</div></div>
+<div style="font-weight: 600; white-space: nowrap; color: {{ s.color }}">{{ s.status }}</div>
+</div>
+</sc-for>
+</div>
+<button onClick="{{ goRadar }}" style="align-self: flex-start; min-height: 54px; padding: 0 28px; border-radius: 12px; border: 1.5px solid #FF8A3D; background: {{ scanBtnBg }}; color: {{ scanBtnFg }}; font-size: 17px; font-weight: 700">{{ scanBtn }}</button>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{ isRadar }}" hint-placeholder-val="{{ false }}">
+<main style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+<section aria-label="Internships found" style="flex: 1 1 270px; max-width: 100%; box-sizing: border-box; padding: 28px 16px 28px 32px; display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0 0 12px; font-family: Unbounded, sans-serif; font-weight: 500; font-size: 22px; line-height: 1.3">{{ greeting }}</h1>
+<sc-for list="{{ jobs }}" as="j" hint-placeholder-count="8">
+<button onClick="{{ j.pick }}" aria-pressed="{{ j.selected }}" style="display: flex; align-items: center; gap: 12px; text-align: left; min-height: 62px; padding: 8px 12px; border: 0; border-radius: 12px; background: {{ j.rowBg }}; color: #E9F1EE">
+<span style="flex: none; width: 50px; font-family: Unbounded, sans-serif; font-size: 16px; color: {{ j.scoreColor }}">{{ j.score }}</span>
+<span style="min-width: 0"><span style="display: block; font-size: 15px; font-weight: 600; line-height: 1.3">{{ j.role }}</span><span style="display: block; font-size: 14px; color: #A9BFC0">{{ j.company }}, {{ j.place }}</span></span>
+</button>
+</sc-for>
+<sc-if value="{{ hasHidden }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ unhide }}" style="align-self: flex-start; min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #9AD4E6; font-size: 15px; font-weight: 600; text-decoration: underline">Bring back {{ hiddenCount }} hidden</button>
+</sc-if>
+</section>
+
+<section aria-label="Match radar" style="flex: 999 1 480px; min-width: 0; box-sizing: border-box; padding: 28px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px">
+<div style="position: relative; width: min(100%, 660px); aspect-ratio: 1">
+<svg aria-hidden="true" viewBox="0 0 100 100" style="position: absolute; inset: 0; width: 100%; height: 100%" fill="none" stroke="#33565E" stroke-width="0.3"><circle cx="50" cy="50" r="49" fill="#122930"></circle><circle cx="50" cy="50" r="38"></circle><circle cx="50" cy="50" r="30"></circle><circle cx="50" cy="50" r="22" fill="#17343C"></circle><path d="M50 1V99M1 50H99"></path></svg>
+<div aria-hidden="true" class="sweep" style="position: absolute; inset: 1%; border-radius: 50%; background: {{ sweepBg }}"></div>
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 28%; transform: translate(-50%, -50%); background: #17343C; padding: 0 6px; font-size: 13px; color: #B7CCCD">75%</div>
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 20%; transform: translate(-50%, -50%); background: #122930; padding: 0 6px; font-size: 13px; color: #B7CCCD">50%</div>
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 12%; transform: translate(-50%, -50%); background: #122930; padding: 0 6px; font-size: 13px; color: #B7CCCD">25%</div>
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; background: #E9F1EE; color: #0E1F24; display: grid; place-items: center; font-weight: 700; font-size: 15px">You</div>
+<sc-for list="{{ jobs }}" as="j" hint-placeholder-count="8">
+<button class="blip" onClick="{{ j.pick }}" aria-label="{{ j.aria }}" aria-pressed="{{ j.selected }}" style="position: absolute; left: {{ j.left }}; top: {{ j.top }}; width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; border: 2px solid {{ j.dotLine }}; background: {{ j.dotBg }}; color: {{ j.dotFg }}; box-shadow: {{ j.ring }}; font-size: 15px; font-weight: 700; padding: 0">{{ j.score }}</button>
+</sc-for>
+</div>
+<p style="margin: 0; color: #A9BFC0; font-size: 15px; text-align: center">Closer to you means more of the required skills are already yours.</p>
+</section>
+
+<section aria-label="Selected internship" style="flex: 1 1 360px; max-width: 100%; box-sizing: border-box; background: #E9F1EE; color: #0E1F24; padding: 32px; display: flex; flex-direction: column; gap: 22px">
+<sc-if value="{{ hasSel }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 500; font-size: 26px; line-height: 1.25">{{ sel.role }}</h2>
+<div style="font-size: 17px; font-weight: 600">{{ sel.company }}, {{ sel.place }}</div>
+<div style="font-size: 15px; color: #3F565B">Apply by {{ sel.deadline }}. Found on {{ sel.source }}.</div>
+</div>
+<div style="display: flex; align-items: center; gap: 16px">
+<div style="font-family: Unbounded, sans-serif; font-weight: 500; font-size: 52px; line-height: 1">{{ sel.score }}%</div>
+<div style="font-size: 16px; line-height: 1.4">{{ sel.summary }}</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 16px">You already have</h3>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ sel.have }}" as="h" hint-placeholder-count="3">
+<span style="padding: 6px 14px; border-radius: 18px; background: #0E1F24; color: #E9F1EE; font-size: 15px; font-weight: 600">{{ h }}</span>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{ sel.hasGaps }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h3 style="margin: 0 0 4px; font-size: 16px">Close the gap</h3>
+<sc-for list="{{ sel.gaps }}" as="g" hint-placeholder-count="1">
+<div style="display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid #B9CACA">
+<div style="flex: 1; min-width: 0"><div style="font-weight: 700">{{ g.name }}</div><div style="font-size: 15px; line-height: 1.4; color: #3F565B">{{ g.plan }}</div></div>
+<button onClick="{{ g.learn }}" aria-label="{{ g.aria }}" style="flex: none; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1.5px solid #0E1F24; background: transparent; color: #0E1F24; font-size: 15px; font-weight: 600">Learned it</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<div style="margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px">
+<button onClick="{{ sel.save }}" style="flex: 2 1 180px; min-height: 54px; border: 0; border-radius: 12px; background: #FF8A3D; color: #0E1F24; font-size: 17px; font-weight: 700">{{ sel.saveLabel }}</button>
+<button onClick="{{ sel.hide }}" style="flex: 1 1 110px; min-height: 54px; border: 1.5px solid #63797D; border-radius: 12px; background: transparent; color: #0E1F24; font-size: 16px; font-weight: 600">Not for me</button>
+</div>
+</sc-if>
+<sc-if value="{{ noSel }}" hint-placeholder-val="{{ false }}">
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 500; font-size: 24px">Nothing left to review</h2>
+<p style="margin: 0">Bring back the hidden ones, or wait for tomorrow morning's check.</p>
+</sc-if>
+</section>
+</main>
+</sc-if>
+
+<sc-if value="{{ isTracker }}" hint-placeholder-val="{{ false }}">
+<main style="flex: 1; box-sizing: border-box; padding: 40px 32px; display: flex; flex-direction: column; gap: 28px">
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 500; font-size: 34px; line-height: 1.2">Your applications</h1>
+<div style="flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+<sc-for list="{{ columns }}" as="c" hint-placeholder-count="4">
+<section style="background: #142D34; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; display: flex; justify-content: space-between; font-size: 18px"><span>{{ c.name }}</span><span style="color: #A9BFC0">{{ c.count }}</span></h2>
+<sc-for list="{{ c.cards }}" as="k" hint-placeholder-count="1">
+<article style="background: #E9F1EE; color: #0E1F24; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div><h3 style="margin: 0; font-size: 18px; line-height: 1.3">{{ k.role }}</h3><div style="font-size: 15px">{{ k.company }}, {{ k.place }}</div></div>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 15px; color: #3F565B"><span>{{ k.score }}% match</span><span>By {{ k.deadline }}</span></div>
+<div style="display: flex; gap: 8px">
+<button onClick="{{ k.back }}" style="flex: 1; min-height: 44px; border-radius: 10px; border: 1.5px solid #63797D; background: transparent; color: #0E1F24; font-size: 15px; font-weight: 600">{{ k.backLabel }}</button>
+<sc-if value="{{ k.canNext }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ k.next }}" style="flex: 1.4; min-height: 44px; border-radius: 10px; border: 0; background: #FF8A3D; color: #0E1F24; font-size: 15px; font-weight: 700">{{ k.nextLabel }}</button>
+</sc-if>
+</div>
+</article>
+</sc-for>
+<sc-if value="{{ c.empty }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; color: #A9BFC0; font-size: 15px">{{ c.hint }}</p>
+</sc-if>
+</section>
+</sc-for>
+</div>
+</main>
+</sc-if>
+
+<sc-if value="{{ inApp }}" hint-placeholder-val="{{ false }}">
+<footer style="padding: 12px 32px; border-top: 1px solid #27434A; color: #A9BFC0; font-size: 14px">Sample data. These companies and internships are made up for the prototype.</footer>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["signup","radar","tracker"],"default":"signup"},"$preview":{"width":1440,"height":940}}'>
+const SKILLS = ['JavaScript','React','Node.js','Python','Playwright','Git','Qiskit','TypeScript','SQL','Docker','GitHub Actions','Java'];
+const JOBS = [
+  { id:'q', role:'Quantum Software Intern', company:'Qubrium', place:'Europe', deadline:'31 Jan', source:'a company career page', need:['Python','Qiskit','Git'], a:-22 },
+  { id:'n', role:'QA Automation Intern', company:'Nordlode', place:'Riga', deadline:'15 Jan', source:'a company career page', need:['JavaScript','Playwright','Git','GitHub Actions'], a:158 },
+  { id:'p', role:'Frontend Intern', company:'Pinefold', place:'Remote', deadline:'22 Jan', source:'Arbeitnow', need:['JavaScript','React','Git','TypeScript'], a:68 },
+  { id:'m', role:'Data Intern', company:'Amberlane', place:'Riga', deadline:'5 Feb', source:'NVA open data', need:['Python','Git','SQL'], a:-112 },
+  { id:'t', role:'Full-stack Intern', company:'Tidemark Works', place:'Riga', deadline:'18 Jan', source:'a company career page', need:['JavaScript','React','Node.js','SQL','Docker'], a:23 },
+  { id:'l', role:'Test Engineer Intern', company:'Loopharbor', place:'Remote', deadline:'29 Jan', source:'Arbeitnow', need:['Playwright','Python','TypeScript','SQL'], a:-158 },
+  { id:'c', role:'DevOps Intern', company:'Cloudmere', place:'Europe', deadline:'12 Feb', source:'Arbeitnow', need:['Python','Git','Docker','GitHub Actions','SQL'], a:112 },
+  { id:'f', role:'Backend Intern', company:'Ferrowire', place:'Riga', deadline:'8 Feb', source:'NVA open data', need:['Git','Java','SQL','Docker'], a:-68 }
+];
+const PLAN = {
+  'TypeScript':'Convert one of your React components to TypeScript.',
+  'SQL':'Write a few join queries on a sample database.',
+  'Docker':'Put a small Node app in a container and run it.',
+  'GitHub Actions':'Run your Playwright tests on every push.',
+  'Java':'Build one small REST endpoint with Spring Boot.',
+  'JavaScript':'Build a to-do list without a framework.',
+  'React':'Build a filterable list with two components.',
+  'Node.js':'Write an API with two routes.',
+  'Python':'Clean a CSV file with a short script.',
+  'Playwright':'Test a login page with three cases.',
+  'Git':'Open a pull request on your own repo.',
+  'Qiskit':'Build and simulate a Bell state circuit.'
+};
+const STAGES = ['Saved','Applied','Interview','Offer'];
+const HINTS = ['Save an internship from the radar and it lands here.','Move a card here once you have sent it.','Nothing scheduled yet.','This is where the good news goes.'];
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const start = (props && props.start) || 'signup';
+    this.state = { screen: start, name:'', email:'', skills: SKILLS.slice(0,7), places:['Riga','Remote','Europe'], scan:0, sel:'n', hidden:[], paused:false,
+      tracked: start === 'signup' ? {} : { p:0, t:0, n:1, q:2 } };
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+  toggleIn(key, v) { this.setState((s) => ({ [key]: s[key].includes(v) ? s[key].filter((x) => x !== v) : [...s[key], v] })); }
+  startScan() {
+    clearInterval(this.timer);
+    const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.setState({ screen:'scan', scan: still ? 3 : 0 });
+    if (still) return;
+    this.timer = setInterval(() => this.setState((s) => {
+      if (s.scan >= 2) clearInterval(this.timer);
+      return { scan: Math.min(3, s.scan + 1) };
+    }), 1400);
+  }
+  go(screen) { clearInterval(this.timer); this.setState({ screen }); }
+  move(id, stage) {
+    this.setState((s) => {
+      const tracked = { ...s.tracked };
+      if (stage < 0) delete tracked[id]; else tracked[id] = stage;
+      return { tracked };
+    });
+  }
+  renderVals() {
+    const s = this.state;
+    const chip = (key, v) => {
+      const on = s[key].includes(v);
+      return { name:v, on, bg: on ? '#0E1F24' : '#FFFFFF', fg: on ? '#E9F1EE' : '#0E1F24', line: on ? '#0E1F24' : '#63797D', toggle: () => this.toggleIn(key, v) };
+    };
+    const scored = JOBS.map((j) => {
+      const have = j.need.filter((n) => s.skills.includes(n));
+      const score = Math.round(100 * have.length / j.need.length);
+      const r = 14 + (100 - score) * 0.32, a = j.a * Math.PI / 180;
+      return { ...j, have, score, left: (50 + r * Math.cos(a)).toFixed(2) + '%', top: (50 + r * Math.sin(a)).toFixed(2) + '%',
+        bg: score >= 75 ? '#FF8A3D' : score >= 50 ? '#9AD4E6' : '#5F868E' };
+    });
+    const pool = scored.filter((j) => (!s.places.length || s.places.includes(j.place)));
+    const visible = pool.filter((j) => !s.hidden.includes(j.id)).sort((x, y) => y.score - x.score);
+    const cur = visible.find((j) => j.id === s.sel) || visible[0];
+    const jobs = visible.map((j) => {
+      const selected = j.id === cur.id, low = j.score < 50;
+      return { ...j, selected, pick: () => this.setState({ sel: j.id }), aria: j.role + ' at ' + j.company + ', ' + j.score + ' percent match',
+        rowBg: selected ? '#24464F' : 'transparent', scoreColor: j.score >= 75 ? '#FF9F5F' : j.score >= 50 ? '#9AD4E6' : '#B7CCCD',
+        dotBg: low ? '#122930' : j.bg, dotFg: low ? '#E9F1EE' : '#0E1F24', dotLine: low ? '#7FA3AA' : j.bg, ring: selected ? '0 0 0 4px #122930, 0 0 0 7px #E9F1EE' : 'none' };
+    });
+    let sel = { have:[], gaps:[] };
+    if (cur) {
+      const gaps = cur.need.filter((n) => !cur.have.includes(n));
+      const stage = s.tracked[cur.id];
+      sel = { ...cur, hasGaps: gaps.length > 0,
+        summary: gaps.length ? 'You have ' + cur.have.length + ' of the ' + cur.need.length + ' skills in this ad.' : 'You have every skill in this ad. Apply first.',
+        gaps: gaps.map((g) => ({ name:g, plan: PLAN[g], aria:'I have learned ' + g, learn: () => this.setState({ sel: cur.id, skills:[...s.skills, g] }) })),
+        saveLabel: stage === undefined ? 'Save to tracker' : 'In tracker: ' + STAGES[stage],
+        save: () => stage === undefined ? this.move(cur.id, 0) : this.go('tracker'),
+        hide: () => this.setState({ hidden:[...s.hidden, cur.id] }) };
+    }
+    const hiddenHere = pool.filter((j) => s.hidden.includes(j.id)).length;
+    const tests = [(j) => j.source.startsWith('a company'), (j) => j.source === 'Arbeitnow', (j) => j.source === 'NVA open data'];
+    const src = [['Company career pages','Greenhouse, Lever and Ashby boards'],['Arbeitnow','Jobs across Europe and remote'],['NVA open data','Vacancies in Latvia']];
+    const found = pool.filter((j) => tests.some((t, i) => i < s.scan && t(j)));
+    const done = s.scan >= 3;
+    const first = s.name.trim();
+    const good = visible.filter((j) => j.score >= 75).length;
+    const goodText = good === 1 ? '1 strong match' : good + ' strong matches';
+    return {
+      name: s.name, email: s.email,
+      setName: (e) => this.setState({ name: e.target.value }), setEmail: (e) => this.setState({ email: e.target.value }),
+      skillChips: SKILLS.map((v) => chip('skills', v)), placeChips: ['Riga','Remote','Europe'].map((v) => chip('places', v)),
+      startScan: () => this.startScan(), goRadar: () => this.go('radar'), goTracker: () => this.go('tracker'),
+      isSignup: s.screen === 'signup', isScan: s.screen === 'scan', isRadar: s.screen === 'radar', isTracker: s.screen === 'tracker',
+      inApp: s.screen === 'radar' || s.screen === 'tracker',
+      radarTabBg: s.screen === 'radar' ? '#2B515B' : 'transparent', trackerTabBg: s.screen === 'tracker' ? '#2B515B' : 'transparent',
+      trackedCount: Object.keys(s.tracked).length,
+      scoutStatus: s.paused ? 'Scout is paused' : 'Next check tomorrow at 7:00', scoutAction: s.paused ? 'Resume scout' : 'Pause scout',
+      toggleScout: () => this.setState({ paused: !s.paused }),
+      sweepBg: s.paused ? 'none' : 'conic-gradient(from 0deg, transparent 300deg, rgba(154,212,230,0.22) 360deg)',
+      foundBlips: found, scanTitle: done ? found.length + ' internships found' : 'Scouting for internships',
+      sources: src.map((x, i) => ({ name:x[0], note:x[1], status: i < s.scan ? pool.filter(tests[i]).length + ' found' : i === s.scan ? 'Reading ads' : 'Waiting', color: i < s.scan ? '#FF9F5F' : '#B7CCCD' })),
+      scanBtn: done ? 'Show my matches' : 'Skip ahead', scanBtnBg: done ? '#FF8A3D' : 'transparent', scanBtnFg: done ? '#0E1F24' : '#E9F1EE',
+      greeting: first ? first + ', you have ' + goodText : goodText[0].toUpperCase() + goodText.slice(1),
+      jobs, sel, hasSel: !!cur, noSel: !cur, hasHidden: hiddenHere > 0, hiddenCount: hiddenHere, unhide: () => this.setState({ hidden: [] }),
+      columns: STAGES.map((name, i) => {
+        const cards = scored.filter((j) => s.tracked[j.id] === i).map((j) => ({ ...j, back: () => this.move(j.id, i - 1), backLabel: i ? 'Back' : 'Remove', canNext: i < 3, next: () => this.move(j.id, i + 1), nextLabel: ['I applied','Got interview','Got offer',''][i] }));
+        return { name, cards, count: cards.length, empty: !cards.length, hint: HINTS[i] };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>
