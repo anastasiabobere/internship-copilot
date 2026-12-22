@@ -116,15 +116,83 @@ enum Stage {
   offer
 }
 
-/// Until stage 4 there is one local demo user and no sign-in.
+enum Plan {
+  free
+  pro
+}
+
+/// Better Auth creates the row at sign-up and manages name, email, emailVerified and image.
 model User {
-  id        Int       @id @default(autoincrement())
-  name      String
-  /// Official names from src/config/skills.ts.
-  skills    String[]
-  places    Place[]
-  createdAt DateTime  @default(now())
-  jobs      UserJob[]
+  id            Int       @id @default(autoincrement())
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  /// Better Auth expects this column. We do not use it.
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  /// Official names from src/config/skills.ts. Empty until the user has finished the setup.
+  skills        String[]  @default([])
+  places        Place[]   @default([])
+  plan          Plan      @default(free)
+  /// The user must tick a box to get emails.
+  emailAlerts   Boolean   @default(false)
+  /// While set, the user gets no emails and no jobs found after this moment.
+  pausedAt      DateTime?
+  /// Riga date of the last alert, so nobody gets two emails on one day.
+  lastAlertDay  String?
+  /// Lets the link in an email switch off alerts without signing in. It can do nothing else.
+  unsubscribeId String    @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  jobs          UserJob[]
+  sessions      Session[]
+  accounts      Account[]
+}
+
+/// Better Auth: one row per signed-in browser.
+model Session {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+/// Better Auth: how a user signs in. For us that is always an email and a hashed password.
+model Account {
+  id                    Int       @id @default(autoincrement())
+  accountId             String
+  providerId            String
+  userId                Int
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+/// Better Auth: short-lived codes, for example for a new password.
+model Verification {
+  id         Int      @id @default(autoincrement())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
 }
 
 /// What one user did with one job. No row means nothing yet.
@@ -133,10 +201,21 @@ model UserJob {
   jobId     Int
   /// Null means the job is not in the tracker.
   stage     Stage?
-  hidden    Boolean  @default(false)
-  updatedAt DateTime @updatedAt
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  job       Job      @relation(fields: [jobId], references: [id])
+  hidden    Boolean   @default(false)
+  /// When this match was emailed. Each match is emailed once.
+  alertedAt DateTime?
+  updatedAt DateTime  @updatedAt
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job       Job       @relation(fields: [jobId], references: [id])
 
   @@id([userId, jobId])
+}
+
+/// One row per day, so the daily run happens once even if the server restarts.
+model DailyRun {
+  /// Date in Riga, for example 2026-12-23.
+  day        String    @id
+  startedAt  DateTime
+  /// Null while it runs, or if it did not finish.
+  finishedAt DateTime?
 }

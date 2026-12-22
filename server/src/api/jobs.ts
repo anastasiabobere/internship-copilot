@@ -34,7 +34,11 @@ export async function jobsFor(user: User): Promise<JobView[]> {
   const jobs = await db.job.findMany({
     where: {
       OR: [
-        { lastSeenAt: { gte: seenAfter } },
+        {
+          lastSeenAt: { gte: seenAfter },
+          // A paused scout brings nothing new.
+          ...(user.pausedAt && { firstSeenAt: { lte: user.pausedAt } }),
+        },
         { users: { some: { userId: user.id, stage: { not: null } } } },
       ],
     },

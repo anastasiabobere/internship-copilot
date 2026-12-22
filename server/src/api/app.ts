@@ -1,41 +1,83 @@
-import express, { type ErrorRequestHandler, type RequestHandler } from 'express';
+import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
+import express, { type ErrorRequestHandler, type RequestHandler, type Response } from 'express';
 import { z } from 'zod';
+import { auth, CLIENT_IP_HEADER } from '../auth.ts';
 import { skills } from '../config/skills.ts';
 import { db } from '../db.ts';
+import { APP_URL } from '../env.ts';
+import type { User } from '../generated/prisma/client.ts';
 import { errorMessage } from '../http.ts';
+import { canUse } from '../plan.ts';
+import { exportFor } from './export.ts';
 import { jobsFor } from './jobs.ts';
-import { scoutProgress, startScout } from './scout-state.ts';
+import { checkAgainAt, scoutProgress, startScout } from './scout-state.ts';
 
 const skillNames = skills.map(({ name }) => name);
+const notEmpty = (change: object) => Object.keys(change).length > 0;
 
-const profileSchema = z.strictObject({
-  name: z.string().trim().max(60),
-  skills: z.array(z.enum(skillNames)).max(skillNames.length),
-  places: z.array(z.enum(['riga', 'remote', 'europe'])).max(3),
-});
+const profileSchema = z
+  .strictObject({
+    name: z.string().trim().max(60),
+    skills: z.array(z.enum(skillNames)).max(skillNames.length).transform((list) => [...new Set(list)]),
+    places: z.array(z.enum(['riga', 'remote', 'europe'])).max(3).transform((list) => [...new Set(list)]),
+    emailAlerts: z.boolean(),
+    paused: z.boolean(),
+  })
+  .partial()
+  .refine(notEmpty, 'Nothing to change');
 
 const jobChangeSchema = z
   .strictObject({
     stage: z.enum(['saved', 'applied', 'interview', 'offer']).nullable().optional(),
     hidden: z.boolean().optional(),
   })
-  .refine((change) => Object.keys(change).length > 0, 'Nothing to change');
+  .refine(notEmpty, 'Nothing to change');
 
 const idSchema = z.coerce.number().int().positive().max(2_147_483_647);
 
-/** The one local demo user. In stage 4 this becomes the signed-in user. */
-const currentUser = () => db.user.findFirst({ orderBy: { id: 'asc' } });
+/** What the browser may know about its own user. */
+const publicProfile = (user: User) => ({
+  name: user.name,
+  email: user.email,
+  skills: user.skills,
+  places: user.places,
+  plan: user.plan,
+  emailAlerts: user.emailAlerts,
+  paused: user.pausedAt !== null,
+});
 
-/**
- * There is no sign-in yet, so only this computer may use the API. Checking the host name and
- * asking for JSON stops other websites from using it through the browser.
- */
-const localOnly: RequestHandler = (request, response, next) => {
-  if (!['localhost', '127.0.0.1'].includes(request.hostname)) {
-    response.status(403).json({ error: 'Only available on this computer' });
-  } else if (request.method !== 'GET' && !request.is('application/json')) {
+const allowedHosts = new Set([new URL(APP_URL).hostname, 'localhost', '127.0.0.1']);
+
+const knownHost: RequestHandler = (request, response, next) => {
+  if (!allowedHosts.has(request.hostname)) {
+    response.status(403).json({ error: 'Unknown host' });
+    return;
+  }
+  // Overwrites anything a visitor sent. The sign-in limits count by this address.
+  request.headers[CLIENT_IP_HEADER] = request.ip ?? '';
+  next();
+};
+
+/** Other websites cannot send JSON to us through the browser. */
+const jsonOnly: RequestHandler = (request, response, next) => {
+  if (request.method !== 'GET' && !request.is('application/json')) {
     response.status(415).json({ error: 'Send JSON' });
   } else next();
+};
+
+type UserResponse = Response<unknown, { user: User }>;
+
+/** Every route after this one works only with the signed-in user from the session cookie. */
+const signedIn: RequestHandler = async (request, response, next) => {
+  const session = await auth.api.getSession({ headers: fromNodeHeaders(request.headers) });
+  const user = session && (await db.user.findUnique({ where: { id: Number(session.user.id) } }));
+  if (!user) {
+    response.status(401).json({ error: 'Please sign in' });
+    return;
+  }
+  response.locals['user'] = user;
+  response.set('cache-control', 'no-store');
+  next();
 };
 
 const onError: ErrorRequestHandler = (error, _request, response, _next) => {
@@ -51,36 +93,62 @@ const onError: ErrorRequestHandler = (error, _request, response, _next) => {
 
 export const app = express();
 app.disable('x-powered-by');
-app.use(localOnly, express.json({ limit: '20kb' }));
+app.use(knownHost);
+
+// Sign-up, sign-in and passwords. Better Auth reads the request body itself.
+app.all('/api/auth/*splat', toNodeHandler(auth));
+
+// Works without signing in, also from the "Unsubscribe" button of an email app. Opening the link
+// changes nothing, because email scanners open links too. Only a POST does.
+app.post('/api/unsubscribe/:id', async (request, response) => {
+  const id = z.uuid().safeParse(request.params.id);
+  if (id.success) {
+    await db.user.updateMany({ where: { unsubscribeId: id.data }, data: { emailAlerts: false } });
+  }
+  response.json({ ok: true }); // The same answer for unknown IDs.
+});
+
+app.use('/api', jsonOnly, signedIn, express.json({ limit: '20kb' }));
 
 app.get('/api/skills', (_request, response) => {
   response.json(skillNames);
 });
 
-app.get('/api/me', async (_request, response) => {
-  const user = await currentUser();
-  response.json(user && { name: user.name, skills: user.skills, places: user.places });
+app.get('/api/me', (_request, response: UserResponse) => {
+  response.json(publicProfile(response.locals.user));
 });
 
-app.put('/api/me', async (request, response) => {
-  const input = profileSchema.parse(request.body);
-  const profile = { ...input, skills: [...new Set(input.skills)], places: [...new Set(input.places)] };
-  const user = await currentUser();
-  if (user) await db.user.update({ where: { id: user.id }, data: profile });
-  else await db.user.create({ data: profile });
-  response.json(profile);
+app.put('/api/me', async (request, response: UserResponse) => {
+  const { user } = response.locals;
+  const { paused, ...change } = profileSchema.parse(request.body);
+  if (change.emailAlerts && !canUse(user, 'emailAlerts')) {
+    response.status(403).json({ error: 'Not in your plan' });
+    return;
+  }
+  const updated = await db.user.update({
+    where: { id: user.id },
+    data: {
+      ...change,
+      // Pausing twice keeps the first moment.
+      ...(paused !== undefined && { pausedAt: paused ? (user.pausedAt ?? new Date()) : null }),
+    },
+  });
+  response.json(publicProfile(updated));
 });
 
-app.get('/api/jobs', async (_request, response) => {
-  const user = await currentUser();
-  response.json(user ? await jobsFor(user) : []);
+app.get('/api/me/export', async (_request, response: UserResponse) => {
+  response.attachment('internship-copilot-data.json').json(await exportFor(response.locals.user));
 });
 
-app.put('/api/jobs/:id', async (request, response) => {
-  const jobId = idSchema.parse(request.params.id);
+app.get('/api/jobs', async (_request, response: UserResponse) => {
+  response.json(await jobsFor(response.locals.user));
+});
+
+app.put('/api/jobs/:id', async (request, response: UserResponse) => {
+  const { user } = response.locals;
+  const jobId = idSchema.parse(request.params['id']);
   const change = jobChangeSchema.parse(request.body);
-  const user = await currentUser();
-  if (!user || !(await db.job.findUnique({ where: { id: jobId } }))) {
+  if (!(await db.job.findUnique({ where: { id: jobId } }))) {
     response.status(404).json({ error: 'Not found' });
     return;
   }
@@ -97,10 +165,18 @@ app.get('/api/scout', async (_request, response) => {
     where: { finishedAt: { not: null }, status: { not: 'failed' } },
     orderBy: { finishedAt: 'desc' },
   });
-  response.json({ ...scoutProgress(), lastCheck: last?.finishedAt ?? null });
+  response.json({
+    ...scoutProgress(),
+    lastCheck: last?.finishedAt ?? null,
+    checkAgainAt: checkAgainAt(),
+  });
 });
 
-app.post('/api/scout', (_request, response) => {
+app.post('/api/scout', (_request, response: UserResponse) => {
+  if (!canUse(response.locals.user, 'manualCheck')) {
+    response.status(403).json({ error: 'Not in your plan' });
+    return;
+  }
   response.status(202).json(startScout());
 });
 

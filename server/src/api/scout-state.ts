@@ -20,8 +20,8 @@ export interface ScoutProgress {
   reading: { done: number; total: number; stopped: boolean } | null;
 }
 
-/** Protects the job sources from repeated clicks. */
-const COOL_DOWN_MS = 60_000;
+/** One scout serves everyone, so this limit is shared. It protects the job sources and Groq. */
+const COOL_DOWN_MS = 15 * 60_000;
 
 const fresh = (phase: ScoutProgress['phase']): ScoutProgress => ({
   phase,
@@ -37,20 +37,31 @@ const fresh = (phase: ScoutProgress['phase']): ScoutProgress => ({
 });
 
 let progress = fresh('idle');
+let currentWork = Promise.resolve();
 export const scoutProgress = () => progress;
+
+/** When the next manual check is possible, or null if it is possible now. */
+export function checkAgainAt(): Date | null {
+  if (progress.phase !== 'done' || progress.finishedAt === null) return null;
+  const at = Date.parse(progress.finishedAt) + COOL_DOWN_MS;
+  return at > Date.now() ? new Date(at) : null;
+}
 
 /** Start a scout in the background. Only one runs at a time. */
 export function startScout(): ScoutProgress {
   const running = progress.phase === 'fetching' || progress.phase === 'reading';
-  const justFinished =
-    progress.phase === 'done' &&
-    progress.finishedAt !== null &&
-    Date.now() - Date.parse(progress.finishedAt) < COOL_DOWN_MS;
-  if (running || justFinished) return progress;
+  if (running || checkAgainAt()) return progress;
 
   progress = fresh('fetching');
-  void work(progress);
+  currentWork = work(progress);
   return progress;
+}
+
+/** Start a scout, or join the one that is running, and wait for the end. */
+export async function scoutAndWait(): Promise<ScoutProgress> {
+  const started = startScout();
+  await currentWork;
+  return started;
 }
 
 async function work(current: ScoutProgress): Promise<void> {
