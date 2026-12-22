@@ -21,6 +21,12 @@ enum RunStatus {
   failed
 }
 
+enum ExtractionStatus {
+  pending
+  done
+  failed
+}
+
 model Company {
   id         Int      @id @default(autoincrement())
   name       String
@@ -36,7 +42,7 @@ model Company {
 }
 
 model Job {
-  id          Int       @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   source      Source
   /// The job's ID in the source system.
   externalId  String
@@ -52,14 +58,39 @@ model Job {
   /// Company, title and city, used to spot the same ad in two sources.
   fingerprint String
   postedAt    DateTime?
-  firstSeenAt DateTime  @default(now())
+  firstSeenAt DateTime   @default(now())
   lastSeenAt  DateTime
   companyId   Int
-  company     Company   @relation(fields: [companyId], references: [id])
+  company     Company    @relation(fields: [companyId], references: [id])
+  textHash    String
+  extraction  Extraction @relation(fields: [textHash], references: [textHash])
 
   @@unique([source, externalId])
   @@index([fingerprint])
   @@index([companyId])
+  @@index([textHash])
+}
+
+/// What the AI read in one ad text. Jobs with the same text share one row, so it is read once.
+model Extraction {
+  /// SHA-256 of the title and description.
+  textHash     String           @id
+  status       ExtractionStatus @default(pending)
+  isInternship Boolean?
+  /// Official names from src/config/skills.ts.
+  skills       String[]
+  /// Required skills that are not in our list yet.
+  otherSkills  String[]
+  location     String?
+  /// Null when the ad does not state a full date.
+  deadline     DateTime?        @db.Date
+  model        String?
+  error        String?
+  createdAt    DateTime         @default(now())
+  readAt       DateTime?
+  jobs         Job[]
+
+  @@index([status])
 }
 
 model ScoutRun {

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { NormalizedJob } from './types.ts';
 
 const LEGAL_FORMS = /\b(gmbh|ag|se|inc|ltd|llc|sia|sas|bv|oy)\b/g;
@@ -26,4 +27,9 @@ export function fingerprint(job: Pick<NormalizedJob, 'companyName' | 'title' | '
 /** Drop repeats inside one source, for example when Arbeitnow's pages shift as we read them. */
 export function uniqueById(jobs: NormalizedJob[]): NormalizedJob[] {
   return [...new Map(jobs.map((job) => [`${job.source}:${job.externalId}`, job])).values()];
+}
+
+/** Identifies an ad's text, so the AI never reads the same text twice. */
+export function textHash(job: Pick<NormalizedJob, 'title' | 'description'>): string {
+  return createHash('sha256').update(`${job.title}\n${job.description}`, 'utf8').digest('hex');
 }

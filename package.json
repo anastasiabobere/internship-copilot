@@ -1,9 +1,14 @@
 {
   "name": "internship-copilot",
   "private": true,
-  "workspaces": ["client", "server"],
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "scripts": {
     "scout": "npm run scout -w server",
+    "extract": "npm run extract -w server --",
+    "eval": "npm run eval -w server --",
     "test": "npm run test -w server",
     "typecheck": "npm run typecheck -w server",
     "db:migrate": "npm run db:migrate -w server --",

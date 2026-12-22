@@ -1,6 +1,6 @@
 import { companies } from './config/companies.ts';
 import { db } from './db.ts';
-import { companyKey, fingerprint } from './dedupe.ts';
+import { companyKey, fingerprint, textHash } from './dedupe.ts';
 import type { NormalizedJob, SourceAdapter } from './types.ts';
 
 export interface SaveCounts {
@@ -55,7 +55,17 @@ export async function saveJobs(source: SourceAdapter, jobs: NormalizedJob[]): Pr
       update: {},
     });
 
-    const data = { ...job, fingerprint: print, companyId: company.id, lastSeenAt: new Date() };
+    // A new or changed text gets a pending row, which the AI reads later.
+    const hash = textHash(job);
+    await db.extraction.upsert({ where: { textHash: hash }, create: { textHash: hash }, update: {} });
+
+    const data = {
+      ...job,
+      fingerprint: print,
+      companyId: company.id,
+      textHash: hash,
+      lastSeenAt: new Date(),
+    };
     if (existing) {
       await db.job.update({ where: { id: existing.id }, data });
       counts.updated++;

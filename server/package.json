@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "scout": "tsx src/scout.ts",
+    "extract": "tsx src/extract.ts",
+    "eval": "tsx eval/run.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "db:migrate": "prisma migrate dev",

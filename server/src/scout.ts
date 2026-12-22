@@ -1,3 +1,5 @@
+import { groqFromEnv } from './ai/groq.ts';
+import { readAndReport } from './ai/read-pending.ts';
 import { db } from './db.ts';
 import { uniqueById } from './dedupe.ts';
 import { errorMessage } from './http.ts';
@@ -88,6 +90,7 @@ async function main() {
 
 try {
   await main();
+  await readAndReport(groqFromEnv());
 } catch (error) {
   console.error(`Scout failed: ${errorMessage(error)}`);
   process.exitCode = 1;
