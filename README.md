@@ -23,8 +23,8 @@ flowchart LR
 You need Node.js 24 and PostgreSQL.
 
 1. `npm install`
-2. Copy `server/.env.example` to `server/.env` and fill in `DATABASE_URL`.
-3. `npm run db:migrate` creates the tables. `npm run db:generate` creates the database client.
+2. Copy `server/.env.example` to `server/.env` and fill in `DATABASE_URL`. Special characters in the password must be URL-encoded, for example `@` becomes `%40`.
+3. `npm run db:generate` creates the database client. `npm run db:migrate` creates the database and its tables.
 4. `npm run scout`
 
 | Command | What it does |

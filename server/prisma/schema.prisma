@@ -1,0 +1,72 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Source {
+  arbeitnow
+  greenhouse
+  lever
+  ashby
+}
+
+enum RunStatus {
+  running
+  success
+  partial
+  failed
+}
+
+model Company {
+  id         Int      @id @default(autoincrement())
+  name       String
+  /// Normalized name, so "Isar Aerospace SE" and "Isar Aerospace" are one company.
+  nameKey    String   @unique
+  /// Only set for companies in the config file, which have their own job board.
+  source     Source?
+  boardToken String?
+  createdAt  DateTime @default(now())
+  jobs       Job[]
+
+  @@unique([source, boardToken])
+}
+
+model Job {
+  id          Int       @id @default(autoincrement())
+  source      Source
+  /// The job's ID in the source system.
+  externalId  String
+  /// Link to the original ad.
+  url         String
+  title       String
+  location    String?
+  /// Null when the source does not say.
+  remote      Boolean?
+  jobTypes    String[]
+  /// Plain text. Raw HTML is never stored.
+  description String
+  /// Company, title and city, used to spot the same ad in two sources.
+  fingerprint String
+  postedAt    DateTime?
+  firstSeenAt DateTime  @default(now())
+  lastSeenAt  DateTime
+  companyId   Int
+  company     Company   @relation(fields: [companyId], references: [id])
+
+  @@unique([source, externalId])
+  @@index([fingerprint])
+  @@index([companyId])
+}
+
+model ScoutRun {
+  id         Int       @id @default(autoincrement())
+  status     RunStatus @default(running)
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  /// One entry per source with its counts and errors (SourceSummary[]).
+  sources    Json      @default("[]")
+}
