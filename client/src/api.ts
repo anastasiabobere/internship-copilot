@@ -1,10 +1,20 @@
 export type Place = 'riga' | 'remote' | 'europe';
 export type Stage = 'saved' | 'applied' | 'interview' | 'offer';
 
-export interface Profile {
+/** What the user can change. */
+export interface Settings {
   name: string;
+  /** Empty until the setup is finished. */
   skills: string[];
   places: Place[];
+  emailAlerts: boolean;
+  paused: boolean;
+}
+
+/** The same shape as publicProfile in server/src/api/app.ts. */
+export interface Profile extends Settings {
+  email: string;
+  plan: 'free' | 'pro';
 }
 
 /** The same shape as JobView in server/src/api/jobs.ts. */
@@ -26,7 +36,7 @@ export interface Job {
   stage: Stage | null;
 }
 
-/** The same shape as ScoutProgress in server/src/api/scout-state.ts, plus the last check. */
+/** The same shape as ScoutProgress in server/src/api/scout-state.ts, plus the times of the checks. */
 export interface Scout {
   phase: 'idle' | 'fetching' | 'reading' | 'done' | 'failed';
   sources: {
@@ -38,6 +48,17 @@ export interface Scout {
   }[];
   reading: { done: number; total: number; stopped: boolean } | null;
   lastCheck: string | null;
+  /** When "Check now" works again, or null if it works now. */
+  checkAgainAt: string | null;
+}
+
+/** The server said no. Status 401 means the user is not signed in. */
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(status: number) {
+    super(`HTTP ${status}`);
+    this.status = status;
+  }
 }
 
 async function request<T>(method: string, path: string, body?: object): Promise<T> {
@@ -45,17 +66,32 @@ async function request<T>(method: string, path: string, body?: object): Promise<
     method,
     ...(body && { headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
   });
-  if (!response.ok) throw new Error(`${method} ${path}: HTTP ${response.status}`);
+  if (!response.ok) throw new ApiError(response.status);
   return response.json() as Promise<T>;
 }
 
 export const api = {
   skills: () => request<string[]>('GET', '/skills'),
-  profile: () => request<Profile | null>('GET', '/me'),
-  saveProfile: (profile: Profile) => request<Profile>('PUT', '/me', profile),
+  profile: () => request<Profile>('GET', '/me'),
+  saveProfile: (change: Partial<Settings>) => request<Profile>('PUT', '/me', change),
   jobs: () => request<Job[]>('GET', '/jobs'),
   changeJob: (id: number, change: { stage?: Stage | null; hidden?: boolean }) =>
     request('PUT', `/jobs/${id}`, change),
   scout: () => request<Scout>('GET', '/scout'),
   startScout: () => request('POST', '/scout', {}),
+  unsubscribe: (id: string) => request('POST', `/unsubscribe/${encodeURIComponent(id)}`, {}),
+};
+
+/** Better Auth's own endpoints on our server. */
+export const account = {
+  signUp: (name: string, email: string, password: string) =>
+    request('POST', '/auth/sign-up/email', { name, email, password, callbackURL: '/' }),
+  signIn: (email: string, password: string) =>
+    request('POST', '/auth/sign-in/email', { email, password, callbackURL: '/' }),
+  signOut: () => request('POST', '/auth/sign-out', {}),
+  askNewPassword: (email: string) =>
+    request('POST', '/auth/request-password-reset', { email, redirectTo: '/reset-password' }),
+  setNewPassword: (token: string, newPassword: string) =>
+    request('POST', '/auth/reset-password', { token, newPassword }),
+  remove: (password: string) => request('POST', '/auth/delete-user', { password }),
 };

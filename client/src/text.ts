@@ -36,6 +36,17 @@ export const noScoreText = (job: Job) =>
 
 export const isBusy = (scout: Scout | null) => scout?.phase === 'fetching' || scout?.phase === 'reading';
 
+/** The daily scout runs at 7:00 in Riga, wherever the user is. */
+export function nextCheckText(now = new Date()): string {
+  const hour = Number(
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Riga', hour: '2-digit', hourCycle: 'h23' }).format(now),
+  );
+  return `Next check ${hour < 7 ? 'today' : 'tomorrow'} at 7:00`;
+}
+
+export const clock = (date: string) =>
+  new Date(date).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
 export function scoutText(scout: Scout): string {
   if (scout.phase === 'fetching') return 'Checking job sources';
   if (scout.phase === 'reading' && scout.reading) {
@@ -44,8 +55,7 @@ export function scoutText(scout: Scout): string {
   if (scout.phase === 'failed') return 'The last check did not finish';
   if (!scout.lastCheck) return 'No check yet';
   const date = new Date(scout.lastCheck);
-  const time = date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   const isToday = date.toDateString() === new Date().toDateString();
   const day = isToday ? 'today' : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  return `Last check ${day} at ${time}`;
+  return `Last check ${day} at ${clock(scout.lastCheck)}`;
 }

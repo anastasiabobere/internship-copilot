@@ -1,17 +1,18 @@
-import type { Scout } from '../api.ts';
+import type { Profile, Scout } from '../api.ts';
 import type { Screen } from '../App.tsx';
-import { isBusy, scoutText } from '../text.ts';
+import { isBusy, nextCheckText, scoutText } from '../text.ts';
 
 interface Props {
   screen: Screen;
   trackedCount: number;
-  /** Null on the setup and scouting screens, which have no navigation. */
   scout: Scout | null;
+  /** Null on screens without navigation, such as sign-in and setup. */
+  profile: Profile | null;
   onScreen: (screen: Screen) => void;
-  onCheck: () => void;
+  onPause: (paused: boolean) => void;
 }
 
-export function Header({ screen, trackedCount, scout, onScreen, onCheck }: Props) {
+export function Header({ screen, trackedCount, scout, profile, onScreen, onPause }: Props) {
   const tab = (target: Screen, label: string) => (
     <button className="tab" aria-current={screen === target ? 'page' : undefined} onClick={() => onScreen(target)}>
       {label}
@@ -27,16 +28,17 @@ export function Header({ screen, trackedCount, scout, onScreen, onCheck }: Props
         </svg>
         <span>Internship Copilot</span>
       </div>
-      {scout && (
+      {profile && scout && (
         <>
           <nav aria-label="Main">
             {tab('radar', 'Radar')}
             {tab('tracker', `Tracker (${trackedCount})`)}
+            {tab('account', 'Account')}
           </nav>
           <div className="status">
-            <span>{scoutText(scout)}</span>
-            <button className="outline" onClick={onCheck} disabled={isBusy(scout)}>
-              Check now
+            <span>{profile.paused ? 'Scout paused' : isBusy(scout) ? scoutText(scout) : nextCheckText()}</span>
+            <button className="outline" onClick={() => onPause(!profile.paused)}>
+              {profile.paused ? 'Resume scout' : 'Pause scout'}
             </button>
           </div>
         </>

@@ -2,7 +2,7 @@
 
 Finds internships for students, works out how well each one fits, and shows them on a radar.
 
-**Status:** stage 3 of 6. You can pick skills, watch a real scout run, see internships on the radar and track applications. There are no accounts yet, so the app has one local demo user.
+**Status:** stage 4 of 6. You can create an account, pick skills, see internships on the radar and track applications. A daily scout looks for new ones and can email you. The app runs only on your own computer until stage 5.
 
 ## How the scout works
 
@@ -37,7 +37,26 @@ flowchart LR
 - **Radar positions** come from a pure function in `client/src/radar.ts`. Distance shows the score. The angle comes from the job's ID, and only the angle changes to avoid overlaps.
 - **Places:** `server/src/places.ts` sorts each job into Riga, Remote, Europe or elsewhere. Unclear ones stay visible with a label.
 - **Old ads:** a job that no scout has seen for 14 days leaves the radar, but stays in the tracker.
-- **Local only:** the server listens on this computer and refuses requests from other websites, because there is no sign-in yet.
+- **Local only:** the server listens only on this computer and refuses unknown host names.
+
+## Accounts and the daily scout
+
+```mermaid
+flowchart LR
+  A[Every minute: past 7:00 in Riga and not done today?] --> B[One scout for everyone]
+  B --> C[AI reads new ads]
+  C --> D{New strong matches for this user?}
+  D -->|yes| E[One email]
+  D -->|no| F[No email]
+```
+
+- **Sign-in** uses [Better Auth](https://better-auth.com): confirmed email addresses, hashed passwords, session cookies and limits on repeated tries. We wrote no password code ourselves.
+- **Private data:** one check in `server/src/api/app.ts` finds the signed-in user, and every query uses that user's ID. A user ID in a request is refused. `server/test/api/accounts.test.ts` proves this with two users.
+- **Daily run:** the server asks every minute if today's run is due, so it also works if the computer was off at 7:00. A run that fails is tried again after an hour.
+- **Alerts** are off until the user switches them on. Each match is emailed once, at most one email a day. The unsubscribe link works without signing in.
+- **Paused:** no emails, and no internships found after that moment.
+- **Plans:** everyone is on `free`. Every check goes through `canUse` in `server/src/plan.ts`.
+- **Emails** go through Resend. Without a key they are printed in the terminal. Resend's test sender only writes to your own address, so other users need your own domain.
 
 ## How the AI is used
 
@@ -55,7 +74,7 @@ You need Node.js 24 and PostgreSQL.
 1. `npm install`
 2. Copy `server/.env.example` to `server/.env` and fill in the values. Special characters in the password in `DATABASE_URL` must be URL-encoded, for example `@` becomes `%40`.
 3. `npm run db:generate` creates the database client. `npm run db:migrate` creates the database and its tables.
-4. `npm run dev`, then open http://localhost:5173
+4. `npm run dev`, then open http://localhost:5173. The link to confirm your email is printed in the terminal, unless you set up Resend.
 
 | Command | What it does |
 |---|---|
@@ -80,6 +99,8 @@ You need Node.js 24 and PostgreSQL.
 | `server/src/score.ts` | Match score |
 | `server/eval/` | Correct answers and results of the AI evaluation |
 | `server/src/api/` | API endpoints and live scout progress |
+| `server/src/auth.ts` | Sign-in rules |
+| `server/src/daily.ts`, `server/src/alerts.ts` | The daily run and its emails |
 | `server/src/places.ts` | Sorts jobs by place |
 | `server/src/config/tips.ts` | One "Close the gap" tip per skill |
 | `client/src/components/` | The screens |
