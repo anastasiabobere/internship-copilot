@@ -5,3 +5,6 @@ dist/
 !.env.example
 server/src/generated/
 *.log
+
+# Ad texts for the evaluation belong to the companies, so they stay local.
+server/eval/ads/

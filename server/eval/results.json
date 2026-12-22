@@ -1,0 +1,202 @@
+{
+  "date": "2026-12-22",
+  "model": "openai/gpt-oss-120b",
+  "checkedByHand": false,
+  "correct": 38,
+  "found": 38,
+  "expected": 38,
+  "precision": 1,
+  "recall": 1,
+  "results": [
+    {
+      "id": "greenhouse-8414461",
+      "title": "Software Engineering Summer Internship 2027 (Helsinki)",
+      "expected": [
+        "Java",
+        "Kotlin",
+        "Python",
+        "SQL"
+      ],
+      "found": [
+        "Java",
+        "Kotlin",
+        "Python",
+        "SQL"
+      ]
+    },
+    {
+      "id": "greenhouse-8959826002",
+      "title": "Cloud Software Engineering Intern",
+      "expected": [
+        "C++",
+        "Docker",
+        "Git",
+        "Go",
+        "Kubernetes",
+        "Linux",
+        "Python"
+      ],
+      "found": [
+        "C++",
+        "Docker",
+        "Git",
+        "Go",
+        "Kubernetes",
+        "Linux",
+        "Python"
+      ]
+    },
+    {
+      "id": "lever-d29b429b-81a5-43f1-abe3-344b8defea7a",
+      "title": "Internship - Software Engineer (Back, Fullstack)",
+      "expected": [],
+      "found": []
+    },
+    {
+      "id": "ashby-ab028e3c-c1cf-4455-8915-8e4e6b0cc9e8",
+      "title": "Software Engineer Intern - Berlin (2027)",
+      "expected": [
+        "C++",
+        "Java"
+      ],
+      "found": [
+        "C++",
+        "Java"
+      ]
+    },
+    {
+      "id": "arbeitnow-werkstudent-digital-marketing-web-design-inklusive-masterfor",
+      "title": "Werkstudent Digital Marketing, Web & Design (m/w/d) – inklusive Masterförderung",
+      "expected": [
+        "CSS",
+        "Figma",
+        "HTML"
+      ],
+      "found": [
+        "CSS",
+        "Figma",
+        "HTML"
+      ]
+    },
+    {
+      "id": "arbeitnow-it-spezialist-in-als-werkstudent-in-transformationsprojekt-b",
+      "title": "IT-Spezialist/in als Werkstudent/in – Transformationsprojekt Buchhaltung (w/m/d)",
+      "expected": [
+        "Python",
+        "REST APIs"
+      ],
+      "found": [
+        "Python",
+        "REST APIs"
+      ]
+    },
+    {
+      "id": "arbeitnow-stagiaire-data-analyst-reporting-automatisation-h-f-paris-32",
+      "title": "Stagiaire Data Analyst – Reporting & Automatisation H/F",
+      "expected": [
+        "Excel",
+        "SQL"
+      ],
+      "found": [
+        "Excel",
+        "SQL"
+      ]
+    },
+    {
+      "id": "arbeitnow-stage-assistante-styliste-h-f-paris-50414",
+      "title": "Stage - Assistant.e Styliste H/F",
+      "expected": [
+        "Illustrator",
+        "Photoshop"
+      ],
+      "found": [
+        "Illustrator",
+        "Photoshop"
+      ]
+    },
+    {
+      "id": "arbeitnow-working-student-business-and-office-administrator-40-50-zuri",
+      "title": "Working Student - Business and Office Administrator (40-50%)",
+      "expected": [],
+      "found": []
+    },
+    {
+      "id": "arbeitnow-werkstudent-hr-business-intelligence-analytics-gouda-341135",
+      "title": "Werkstudent | HR Business Intelligence & Analytics",
+      "expected": [
+        "Excel"
+      ],
+      "found": [
+        "Excel"
+      ]
+    },
+    {
+      "id": "arbeitnow-praktikantin-ai-automation-operations-berlin-187434",
+      "title": "Praktikant:in (m/w/d) AI & Automation – Operations",
+      "expected": [
+        "Git",
+        "JavaScript",
+        "LLMs",
+        "Python",
+        "REST APIs",
+        "SQL",
+        "TypeScript"
+      ],
+      "found": [
+        "Git",
+        "JavaScript",
+        "LLMs",
+        "Python",
+        "REST APIs",
+        "SQL",
+        "TypeScript"
+      ]
+    },
+    {
+      "id": "arbeitnow-solutions-engineer-intern-paris-304655",
+      "title": "Solutions Engineer intern",
+      "expected": [],
+      "found": []
+    },
+    {
+      "id": "arbeitnow-graphic-design-intern-80-100-zurich-394786",
+      "title": "Graphic Design Intern (80-100%)",
+      "expected": [
+        "Figma",
+        "Illustrator",
+        "InDesign",
+        "Photoshop"
+      ],
+      "found": [
+        "Figma",
+        "Illustrator",
+        "InDesign",
+        "Photoshop"
+      ]
+    },
+    {
+      "id": "arbeitnow-werkstudentin-data-engineering-medizininformatik-100-remote-",
+      "title": "Werkstudent:in Data Engineering / Medizininformatik (m/w/d) – 100 % remote",
+      "expected": [
+        "Python",
+        "SQL"
+      ],
+      "found": [
+        "Python",
+        "SQL"
+      ]
+    },
+    {
+      "id": "arbeitnow-intern-in-data-and-ai-products-80-100-zurich-223585",
+      "title": "Intern in Data and AI Products (80-100%)",
+      "expected": [
+        "Python",
+        "SQL"
+      ],
+      "found": [
+        "Python",
+        "SQL"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "checkedByHand": false,
+  "ads": [
+    {
+      "id": "greenhouse-8414461",
+      "title": "Software Engineering Summer Internship 2027 (Helsinki)",
+      "company": "Wolt",
+      "url": "https://job-boards.greenhouse.io/wolt/jobs/8414461",
+      "skills": [
+        "Java",
+        "Kotlin",
+        "Python",
+        "SQL"
+      ]
+    },
+    {
+      "id": "greenhouse-8959826002",
+      "title": "Cloud Software Engineering Intern",
+      "company": "Graphcore",
+      "url": "https://job-boards.greenhouse.io/graphcore/jobs/8959826002",
+      "skills": [
+        "C++",
+        "Docker",
+        "Git",
+        "Go",
+        "Kubernetes",
+        "Linux",
+        "Python"
+      ]
+    },
+    {
+      "id": "lever-d29b429b-81a5-43f1-abe3-344b8defea7a",
+      "title": "Internship - Software Engineer (Back, Fullstack)",
+      "company": "Pigment",
+      "url": "https://jobs.lever.co/pigment/d29b429b-81a5-43f1-abe3-344b8defea7a",
+      "skills": [],
+      "note": "Lists a tech stack but says \"We don't expect you to know them all\", so nothing counts as required."
+    },
+    {
+      "id": "ashby-ab028e3c-c1cf-4455-8915-8e4e6b0cc9e8",
+      "title": "Software Engineer Intern - Berlin (2027)",
+      "company": "Snowflake",
+      "url": "https://jobs.ashbyhq.com/snowflake/ab028e3c-c1cf-4455-8915-8e4e6b0cc9e8",
+      "skills": [
+        "C++",
+        "Java"
+      ]
+    },
+    {
+      "id": "arbeitnow-werkstudent-digital-marketing-web-design-inklusive-masterfor",
+      "title": "Werkstudent Digital Marketing, Web & Design (m/w/d) – inklusive Masterförderung",
+      "company": "SkelTech  GmbH",
+      "url": "https://www.arbeitnow.com/jobs/companies/skeltech-gmbh/werkstudent-digital-marketing-web-design-inklusive-masterforderung-frechen-96841",
+      "skills": [
+        "CSS",
+        "Figma",
+        "HTML"
+      ],
+      "note": "JavaScript is only in the tasks. The requirements ask for HTML and CSS basics."
+    },
+    {
+      "id": "arbeitnow-it-spezialist-in-als-werkstudent-in-transformationsprojekt-b",
+      "title": "IT-Spezialist/in als Werkstudent/in – Transformationsprojekt Buchhaltung (w/m/d)",
+      "company": "WBS.LEGAL",
+      "url": "https://www.arbeitnow.com/jobs/companies/wbslegal/it-spezialist-in-als-werkstudent-in-transformationsprojekt-buchhaltung-cologne-137385",
+      "skills": [
+        "Python",
+        "REST APIs"
+      ],
+      "note": "LLMs are only \"ideally\", so they are left out."
+    },
+    {
+      "id": "arbeitnow-stagiaire-data-analyst-reporting-automatisation-h-f-paris-32",
+      "title": "Stagiaire Data Analyst – Reporting & Automatisation H/F",
+      "company": "Agence du Numérique en Santé",
+      "url": "https://www.arbeitnow.fr/jobs/companies/agence-du-numerique-en-sante/stagiaire-data-analyst-reporting-automatisation-h-f-paris-322522",
+      "skills": [
+        "Excel",
+        "SQL"
+      ],
+      "note": "Python is only \"appreciated\", so it is left out."
+    },
+    {
+      "id": "arbeitnow-stage-assistante-styliste-h-f-paris-50414",
+      "title": "Stage - Assistant.e Styliste H/F",
+      "company": "AMI PARIS",
+      "url": "https://www.arbeitnow.fr/jobs/companies/ami-paris/stage-assistante-styliste-h-f-paris-50414",
+      "skills": [
+        "Illustrator",
+        "Photoshop"
+      ]
+    },
+    {
+      "id": "arbeitnow-working-student-business-and-office-administrator-40-50-zuri",
+      "title": "Working Student - Business and Office Administrator (40-50%)",
+      "company": "Wingtra 2",
+      "url": "https://www.arbeitnow.ch/jobs/companies/wingtra-2/working-student-business-and-office-administrator-40-50-zurich-201807",
+      "skills": []
+    },
+    {
+      "id": "arbeitnow-werkstudent-hr-business-intelligence-analytics-gouda-341135",
+      "title": "Werkstudent | HR Business Intelligence & Analytics",
+      "company": "Centric",
+      "url": "https://www.arbeitnow.nl/jobs/companies/centric/werkstudent-hr-business-intelligence-analytics-gouda-341135",
+      "skills": [
+        "Excel"
+      ],
+      "note": "Power BI is only preferred, and SQL is only an interest."
+    },
+    {
+      "id": "arbeitnow-praktikantin-ai-automation-operations-berlin-187434",
+      "title": "Praktikant:in (m/w/d) AI & Automation – Operations",
+      "company": "1KOMMA5˚",
+      "url": "https://www.arbeitnow.com/jobs/companies/1komma50/praktikantin-ai-automation-operations-berlin-187434",
+      "skills": [
+        "Git",
+        "JavaScript",
+        "LLMs",
+        "Python",
+        "REST APIs",
+        "SQL",
+        "TypeScript"
+      ]
+    },
+    {
+      "id": "arbeitnow-solutions-engineer-intern-paris-304655",
+      "title": "Solutions Engineer intern",
+      "company": "Bigblue",
+      "url": "https://www.arbeitnow.fr/jobs/companies/bigblue/solutions-engineer-intern-paris-304655",
+      "skills": [],
+      "note": "REST APIs, SQL and data analysis are only under \"Bonus\"."
+    },
+    {
+      "id": "arbeitnow-graphic-design-intern-80-100-zurich-394786",
+      "title": "Graphic Design Intern (80-100%)",
+      "company": "INUIKII AG",
+      "url": "https://www.arbeitnow.ch/jobs/companies/inuikii-ag/graphic-design-intern-80-100-zurich-394786",
+      "skills": [
+        "Figma",
+        "Illustrator",
+        "InDesign",
+        "Photoshop"
+      ]
+    },
+    {
+      "id": "arbeitnow-werkstudentin-data-engineering-medizininformatik-100-remote-",
+      "title": "Werkstudent:in Data Engineering / Medizininformatik (m/w/d) – 100 % remote",
+      "company": "Firemetrics GmbH",
+      "url": "https://www.arbeitnow.com/jobs/companies/firemetrics-gmbh/werkstudentin-data-engineering-medizininformatik-100-remote-berlin-92729",
+      "skills": [
+        "Python",
+        "SQL"
+      ],
+      "note": "Docker and Kubernetes are \"nice, but not a must\"."
+    },
+    {
+      "id": "arbeitnow-intern-in-data-and-ai-products-80-100-zurich-223585",
+      "title": "Intern in Data and AI Products (80-100%)",
+      "company": "Climeworks",
+      "url": "https://www.arbeitnow.ch/jobs/companies/climeworks/intern-in-data-and-ai-products-80-100-zurich-223585",
+      "skills": [
+        "Python",
+        "SQL"
+      ]
+    }
+  ]
+}
