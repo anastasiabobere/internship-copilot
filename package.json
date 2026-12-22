@@ -1,0 +1,12 @@
+{
+  "name": "internship-copilot",
+  "private": true,
+  "workspaces": ["client", "server"],
+  "scripts": {
+    "scout": "npm run scout -w server",
+    "test": "npm run test -w server",
+    "typecheck": "npm run typecheck -w server",
+    "db:migrate": "npm run db:migrate -w server",
+    "db:generate": "npm run db:generate -w server"
+  }
+}
