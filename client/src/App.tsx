@@ -1,5 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { account, api, ApiError, type Job, type Profile, type Scout, type Settings, type Stage } from './api.ts';
+import { account, api, ApiError, type Job, type Options, type Profile, type Scout, type Settings, type Stage } from './api.ts';
 import { AccountScreen } from './components/AccountScreen.tsx';
 import { AuthScreen } from './components/AuthScreen.tsx';
 import { NewPasswordPage, UnsubscribePage } from './components/EmailLinks.tsx';
@@ -40,7 +40,7 @@ const LinkPage = ({ children }: { children: ReactNode }) => (
 function MainApp() {
   const [screen, setScreen] = useState<Screen>('loading');
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [skills, setSkills] = useState<string[]>([]);
+  const [options, setOptions] = useState<Options | null>(null);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [scout, setScout] = useState<Scout | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -63,14 +63,14 @@ function MainApp() {
   const load = useCallback(async () => {
     setError(null);
     try {
-      const [me, allSkills, jobList, scoutState] = await Promise.all([
+      const [me, allOptions, jobList, scoutState] = await Promise.all([
         api.profile(),
-        api.skills(),
+        api.options(),
         api.jobs(),
         api.scout(),
       ]);
       setProfile(me);
-      setSkills(allSkills);
+      setOptions(allOptions);
       setJobs(jobList);
       setScout(scoutState);
       setNotice('');
@@ -179,10 +179,10 @@ function MainApp() {
           }}
         />
       )}
-      {screen === 'setup' && profile && (
+      {screen === 'setup' && profile && options && (
         <SetupScreen
           profile={profile}
-          allSkills={skills}
+          options={options}
           onCancel={() => setScreen('radar')}
           onSave={async (next) => {
             const isNew = profile.skills.length === 0;

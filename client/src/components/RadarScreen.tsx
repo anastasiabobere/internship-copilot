@@ -76,7 +76,7 @@ export function RadarScreen({ profile, jobs, onLearn, onChange, onUnhide, onEdit
         ) : (
           <>
             <h2>No internships here yet</h2>
-            <p>The scout looks again every morning. You can also add more places to your search.</p>
+            <p>The scout looks again every morning. You can also add more places or kinds of internship to your search.</p>
           </>
         )}
       </section>

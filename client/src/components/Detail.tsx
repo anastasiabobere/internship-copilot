@@ -1,5 +1,5 @@
 import type { Job } from '../api.ts';
-import { dateText, placeText, sourceText, STAGES } from '../text.ts';
+import { dateText, hoursText, placeText, sourceText, STAGES } from '../text.ts';
 
 interface Props {
   job: Job;
@@ -9,7 +9,7 @@ interface Props {
 }
 
 const NO_SCORE = {
-  no_skills: { title: 'Skills not listed', text: 'This ad names no required skills from our list, so there is no score.' },
+  no_skills: { title: 'Skills not listed', text: 'This ad names no required skills, so there is no score.' },
   waiting: { title: 'Not read yet', text: 'The AI has not read this ad yet. The score appears after that.' },
   failed: { title: 'No score', text: 'The AI could not read this ad. Open it to see what it asks for.' },
 };
@@ -22,6 +22,7 @@ export function Detail({ job, onLearn, onSave, onHide }: Props) {
       <div className="detail-head">
         <h2>{job.title}</h2>
         <div className="detail-company">{job.company}, {placeText(job)}</div>
+        <div className="detail-meta">{hoursText(job)}</div>
         <div className="detail-meta">
           {job.deadline ? `Apply by ${dateText(job.deadline)}` : 'No deadline given'}. Found on {sourceText(job)}.
         </div>

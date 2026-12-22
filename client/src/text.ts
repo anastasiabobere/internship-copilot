@@ -21,6 +21,9 @@ export const placeText = (job: Job) =>
     ? `${job.location ? `${job.location}, ` : ''}location unclear`
     : (job.location ?? 'Remote');
 
+export const hoursText = ({ hours }: Job) =>
+  hours.length === 2 ? 'Part-time or full-time' : hours[0] === 'part' ? 'Part-time' : hours[0] ? 'Full-time' : 'Hours not stated';
+
 /** "2027-01-15" becomes "15 Jan 2027". */
 export const dateText = (date: string) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', {

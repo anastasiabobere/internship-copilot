@@ -62,7 +62,7 @@ export function AccountScreen({ profile, scout, onChange, onCheck, onEdit, onSig
         </label>
         <button className="outline" onClick={onCheck} disabled={isBusy(scout) || resting}>Check now</button>
         {resting && !isBusy(scout) && <p>You can check again at {clock(scout.checkAgainAt!)}.</p>}
-        <button className="link" onClick={onEdit}>Edit skills and places</button>
+        <button className="link" onClick={onEdit}>Edit your search</button>
       </section>
       <section>
         <h2>Your data</h2>

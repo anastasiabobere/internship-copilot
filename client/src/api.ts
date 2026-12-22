@@ -1,4 +1,4 @@
-export type Place = 'riga' | 'remote' | 'europe';
+export type Hours = 'part' | 'full';
 export type Stage = 'saved' | 'applied' | 'interview' | 'offer';
 
 /** What the user can change. */
@@ -6,7 +6,11 @@ export interface Settings {
   name: string;
   /** Empty until the setup is finished. */
   skills: string[];
-  places: Place[];
+  /** Empty means any kind. */
+  roles: string[];
+  /** Empty means both. */
+  hours: Hours[];
+  places: string[];
   emailAlerts: boolean;
   paused: boolean;
 }
@@ -17,13 +21,23 @@ export interface Profile extends Settings {
   plan: 'free' | 'pro';
 }
 
+/** What the setup screen can offer. The lists live in server/src/config. */
+export interface Options {
+  roles: { id: string; name: string; suggested: string[] }[];
+  skillGroups: { name: string; skills: { name: string; aliases?: string[] }[] }[];
+  places: { id: string; name: string }[];
+}
+
 /** The same shape as JobView in server/src/api/jobs.ts. */
 export interface Job {
   id: number;
   title: string;
   company: string;
   location: string | null;
-  places: (Place | 'elsewhere' | 'unclear')[];
+  /** Place IDs, or "elsewhere" or "unclear". */
+  places: string[];
+  /** Empty if the ad does not say. */
+  hours: Hours[];
   source: 'arbeitnow' | 'greenhouse' | 'lever' | 'ashby';
   url: string;
   deadline: string | null;
@@ -71,7 +85,7 @@ async function request<T>(method: string, path: string, body?: object): Promise<
 }
 
 export const api = {
-  skills: () => request<string[]>('GET', '/skills'),
+  options: () => request<Options>('GET', '/options'),
   profile: () => request<Profile>('GET', '/me'),
   saveProfile: (change: Partial<Settings>) => request<Profile>('PUT', '/me', change),
   jobs: () => request<Job[]>('GET', '/jobs'),
