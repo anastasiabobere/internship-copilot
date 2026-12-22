@@ -1,26 +1,48 @@
 import { db } from '../db.ts';
-import { type AskModel, GroqUnavailableError } from './groq.ts';
+import { placesOf } from '../places.ts';
 import { extractFacts } from './extract.ts';
+import { type AskModel, GroqUnavailableError } from './groq.ts';
 
 export interface ReadSummary {
+  total: number;
   read: number;
   failed: number;
-  waiting: number;
   /** Why reading stopped early, if it did. */
   stopped: string | null;
 }
 
-/** Read every ad text the AI has not seen yet, newest first. Safe to stop and run again. */
-export async function readPendingAds(ask: AskModel, model: string): Promise<ReadSummary> {
+/** Called after each ad. `skills` is null if the ad could not be read. */
+export type OnAd = (summary: ReadSummary, title: string, skills: string[] | null) => void;
+
+/** Riga, remote and Europe first, then newest first. The daily limit should go to useful ads. */
+async function findPendingAds() {
   const jobs = await db.job.findMany({
     where: { extraction: { status: 'pending' } },
     orderBy: [{ postedAt: { sort: 'desc', nulls: 'last' } }, { id: 'asc' }],
-    select: { textHash: true, title: true, description: true },
   });
   const ads = [...new Map(jobs.map((job) => [job.textHash, job])).values()];
-  const summary: ReadSummary = { read: 0, failed: 0, waiting: ads.length, stopped: null };
+  const isFar = (job: (typeof ads)[number]) => Number(placesOf(job).includes('elsewhere'));
+  return ads.sort((a, b) => isFar(a) - isFar(b));
+}
+
+/** Read every ad text the AI has not seen yet. Safe to stop and run again. */
+export async function readPendingAds(
+  ask: AskModel,
+  model: string,
+  onAd: OnAd = () => {},
+): Promise<ReadSummary> {
+  const ads = await findPendingAds();
+  const summary: ReadSummary = { total: ads.length, read: 0, failed: 0, stopped: null };
+  onAd(summary, '', null);
 
   for (const ad of ads) {
+    // Another run may have read this ad while we were waiting for Groq.
+    const row = await db.extraction.findUnique({ where: { textHash: ad.textHash } });
+    if (row?.status !== 'pending') {
+      summary.total--;
+      continue;
+    }
+
     let result;
     try {
       result = await extractFacts(ad, ask);
@@ -42,10 +64,9 @@ export async function readPendingAds(ask: AskModel, model: string): Promise<Read
         readAt: new Date(),
       },
     });
-    summary.waiting--;
     if (result.ok) summary.read++;
     else summary.failed++;
-    console.log(`  ${summary.read + summary.failed}/${ads.length} ${ad.title}: ${facts ? facts.skills.join(', ') || 'no listed skills' : 'failed'}`);
+    onAd(summary, ad.title, facts?.skills ?? null);
   }
   return summary;
 }
@@ -57,7 +78,10 @@ export async function readAndReport(groq: { ask: AskModel; model: string } | nul
     return;
   }
   console.log(`Reading new ads with ${groq.model}...`);
-  const { read, failed, waiting, stopped } = await readPendingAds(groq.ask, groq.model);
-  console.log(`AI: ${read} read, ${failed} failed, ${waiting} waiting.`);
+  const summary = await readPendingAds(groq.ask, groq.model, ({ read, failed, total }, title, skills) => {
+    if (title) console.log(`  ${read + failed}/${total} ${title}: ${skills?.join(', ') || (skills ? 'no listed skills' : 'failed')}`);
+  });
+  const { total, read, failed, stopped } = summary;
+  console.log(`AI: ${read} read, ${failed} failed, ${total - read - failed} waiting.`);
   if (stopped) console.warn(`${stopped}. Run "npm run extract" later to continue.`);
 }

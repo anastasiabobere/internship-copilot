@@ -13,5 +13,8 @@
     "typecheck": "npm run typecheck -w server",
     "db:migrate": "npm run db:migrate -w server --",
     "db:generate": "npm run db:generate -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }

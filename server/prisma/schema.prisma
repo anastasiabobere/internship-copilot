@@ -64,6 +64,7 @@ model Job {
   company     Company    @relation(fields: [companyId], references: [id])
   textHash    String
   extraction  Extraction @relation(fields: [textHash], references: [textHash])
+  users       UserJob[]
 
   @@unique([source, externalId])
   @@index([fingerprint])
@@ -100,4 +101,42 @@ model ScoutRun {
   finishedAt DateTime?
   /// One entry per source with its counts and errors (SourceSummary[]).
   sources    Json      @default("[]")
+}
+
+enum Place {
+  riga
+  remote
+  europe
+}
+
+enum Stage {
+  saved
+  applied
+  interview
+  offer
+}
+
+/// Until stage 4 there is one local demo user and no sign-in.
+model User {
+  id        Int       @id @default(autoincrement())
+  name      String
+  /// Official names from src/config/skills.ts.
+  skills    String[]
+  places    Place[]
+  createdAt DateTime  @default(now())
+  jobs      UserJob[]
+}
+
+/// What one user did with one job. No row means nothing yet.
+model UserJob {
+  userId    Int
+  jobId     Int
+  /// Null means the job is not in the tracker.
+  stage     Stage?
+  hidden    Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job       Job      @relation(fields: [jobId], references: [id])
+
+  @@id([userId, jobId])
 }
