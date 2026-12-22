@@ -43,11 +43,16 @@ Return:
 - is_internship: true if the job itself is an internship, traineeship, working student job or a
   similar student position. False for a regular job, including one that manages interns.
 - required_skills: the tools, technologies, programming languages and professional methods the
-  candidate needs. Copy each name exactly as the ad writes it, one name per item.
+  candidate must already have. Look at the part of the ad that describes the candidate
+  (requirements, profile, qualifications). Use the tasks only if the ad has no such part.
+  Copy each name exactly as the ad writes it, one name per item.
   Include every named option, so "Python, Java or C++" gives three items.
-  Leave out: skills that are only nice to have, a plus or preferred; things the candidate will
-  learn or that only describe the company; soft skills; spoken languages; degrees.
-  Use an empty list if the ad names none.
+  Check the words around each skill and leave it out if it is:
+  - optional: preferred, ideally, a plus, a bonus, nice to have, appreciated, or only an interest
+  - something the candidate will learn, gain or work with
+  - part of the company's product or tech stack, if the ad does not ask the candidate to know it
+  - a soft skill, a spoken language or a degree
+  Use an empty list if nothing is left. An empty list is a normal answer.
 - location: where the job is, copied from the ad. Null if the ad does not say.
 - deadline: the last day to apply. "quote" is the exact words in the ad and "date" is the same
   date as YYYY-MM-DD. Null if the ad gives no application deadline or no year. Never guess.
