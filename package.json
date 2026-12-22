@@ -6,13 +6,15 @@
     "server"
   ],
   "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev -w server\" \"npm run dev -w client\"",
     "scout": "npm run scout -w server",
     "extract": "npm run extract -w server --",
     "eval": "npm run eval -w server --",
-    "test": "npm run test -w server",
-    "typecheck": "npm run typecheck -w server",
+    "test": "npm run test -w server && npm run test -w client",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
     "db:migrate": "npm run db:migrate -w server --",
-    "db:generate": "npm run db:generate -w server"
+    "db:generate": "npm run db:generate -w server",
+    "test:api": "npm run test:api -w server"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

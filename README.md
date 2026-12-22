@@ -2,7 +2,7 @@
 
 Finds internships for students, works out how well each one fits, and shows them on a radar.
 
-**Status:** stage 2 of 6. The scout collects real internships and AI reads the required skills. There is no interface yet.
+**Status:** stage 3 of 6. You can pick skills, watch a real scout run, see internships on the radar and track applications. There are no accounts yet, so the app has one local demo user.
 
 ## How the scout works
 
@@ -21,6 +21,24 @@ flowchart LR
 - **Internships** are found by keywords in the title and job type. This is a rough filter.
 - **Duplicates** are stopped by a unique source and job ID. An Arbeitnow ad that matches a company's own ad (same company, title and city) is skipped.
 
+## How the interface works
+
+```mermaid
+flowchart LR
+  A[React in client/] -->|/api| B[Express in server/]
+  B --> C[Scores and places, worked out per request]
+  C --> D[(PostgreSQL)]
+  B -->|Check now| E[Scout runs in the background]
+  E --> D
+  A -->|asks for progress every 1.5 s| B
+```
+
+- **Scores are not stored.** The server works them out from the user's skills and each ad's skills on every request, so they are never out of date.
+- **Radar positions** come from a pure function in `client/src/radar.ts`. Distance shows the score. The angle comes from the job's ID, and only the angle changes to avoid overlaps.
+- **Places:** `server/src/places.ts` sorts each job into Riga, Remote, Europe or elsewhere. Unclear ones stay visible with a label.
+- **Old ads:** a job that no scout has seen for 14 days leaves the radar, but stays in the tracker.
+- **Local only:** the server listens on this computer and refuses requests from other websites, because there is no sign-in yet.
+
 ## How the AI is used
 
 - Groq only extracts facts from an ad: required skills, location, deadline, and whether it is an internship. It never decides the match score.
@@ -37,14 +55,16 @@ You need Node.js 24 and PostgreSQL.
 1. `npm install`
 2. Copy `server/.env.example` to `server/.env` and fill in the values. Special characters in the password in `DATABASE_URL` must be URL-encoded, for example `@` becomes `%40`.
 3. `npm run db:generate` creates the database client. `npm run db:migrate` creates the database and its tables.
-4. `npm run scout`
+4. `npm run dev`, then open http://localhost:5173
 
 | Command | What it does |
 |---|---|
+| `npm run dev` | Start the server and the interface |
 | `npm run scout` | Fetch and save internships, then print a summary per source |
 | `npm run extract` | Continue reading ads that are still waiting. Add `-- --retry-failed` to try failed ads again |
 | `npm run eval` | Measure the AI against the 15 ads in `server/eval/labels.json` |
 | `npm test` | Run the unit tests. No internet or database needed |
+| `npm run test:api` | Test the API. Creates a separate database whose name ends in `_api_test` |
 | `npm run typecheck` | Check the TypeScript types |
 
 ## Where things are
@@ -59,9 +79,13 @@ You need Node.js 24 and PostgreSQL.
 | `server/src/ai/` | Groq client, extraction and caching |
 | `server/src/score.ts` | Match score |
 | `server/eval/` | Correct answers and results of the AI evaluation |
-| `client/` | Placeholder until stage 3 |
+| `server/src/api/` | API endpoints and live scout progress |
+| `server/src/places.ts` | Sorts jobs by place |
+| `server/src/config/tips.ts` | One "Close the gap" tip per skill |
+| `client/src/components/` | The screens |
+| `client/src/radar.ts` | Radar positions |
 
-To add a source, write an adapter, list it in `server/src/sources/index.ts`, and add its name to `SourceId` and the `Source` enum.
+To add a source, write an adapter, list it in `server/src/sources/index.ts`, and add its name to `SourceId`, the `Source` enum and the source names in `client/src/text.ts`.
 
 ## Evaluation
 
