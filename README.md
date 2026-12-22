@@ -72,7 +72,7 @@ To add a source, write an adapter, list it in `server/src/sources/index.ts`, and
 | First version | 68% (38 of 56) | 100% (38 of 38) |
 | Clearer rules for optional skills | 100% (38 of 38) | 100% (38 of 38) |
 
-Model: `openai/gpt-oss-120b`, 22 December 2026. These are draft results: the answers still need a check by hand. The prompt was improved using these same 15 ads, so expect lower numbers on new ads.
+Model: `openai/gpt-oss-120b`, 22 December 2026. The correct answers were drafted by an AI assistant and then checked by hand. The prompt was improved using these same 15 ads, so expect lower numbers on new ads.
 
 ## Data sources
 
